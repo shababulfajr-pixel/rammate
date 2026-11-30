@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RamMate v2.0 — คอมมู หาเพื่อน หาคู่ สุ่มแชท &amp; ระบบแอดมิน ม.ราม</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F6F4EE;
+      --content: #F6F4EE;
+      --card: #FFFFFF;
+      --sidebar: #FFFFFF;
+      --border: rgba(19, 34, 56, 0.11);
+      --card-border: rgba(19, 34, 56, 0.09);
+      --foreground: #132238;
+      --muted-foreground: #5B6B82;
+      --primary: #1B3F8B;
+      --primary-foreground: #FFFFFF;
+      --secondary: #EFECE4;
+      --secondary-foreground: #132238;
+      --accent: #E9EFFB;
+      --link: #1B3F8B;
+      --success: #1A8754;
+      --warning: #D4941E;
+      --error: #D94E67;
+    }
+    body {
+      font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+  <style>
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-in { animation: fadeSlide 0.2s ease-out; }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-2px); }
+    }
+    .typing-dot { animation: dotPulse 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="toast-box" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 hidden">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-base tracking-tight relative shrink-0">
+            RM
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)] absolute bottom-1 right-1"></span>
+          </div>
+          <div>
+            <div class="font-bold text-lg leading-tight">RamMate v2.0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">รองรับ 5,000++ นักศึกษา ม.ราม + ระบบแอดมิน</div>
+          </div>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-bold leading-snug tracking-tight">
+          คุยก่อน เปิดหน้าทีหลัง<br/>
+          หาเพื่อน หาคู่ คอมมู &amp; ระบบแอดมิน ม.ราม
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          ทดลองเล่นได้ทั้งฝั่ง <strong>นักศึกษา</strong> (แต่งอวตาร์, Blind Chat ปลดล็อกโปรไฟล์, คอมมู, รายงาน/บล็อก) และฝั่ง <strong>แอดมิน (Admin Dashboard)</strong> จัดการสมาชิก แบนผู้ใช้ ตรวจรายงาน และยิงประกาศสด
+        </p>
+
+        <div id="auth-avatar-strip" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="pl-3.5 border-l-2 border-[var(--warning)]">
+            <div class="text-sm font-semibold">สุ่มแชทไม่เปิดหน้า (Blind Chat) + สติกเกอร์อวตาร์</div>
+            <div class="text-xs text-[var(--muted-foreground)]">โชว์แค่อวตาร์กับโค้ดเนม กดขอเปิดโปรไฟล์เมื่อพร้อมทั้งสองฝ่าย</div>
+          </div>
+          <div class="pl-3.5 border-l-2 border-[var(--primary)]">
+            <div class="text-sm font-semibold">ระบบแอดมินครบวงจร (Admin RBAC)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">ให้ป้าย Verified ✓, แบนผู้ใช้, ตรวจคิวแจ้งรายงาน, ลบโพสต์, ยิงประกาศสด และ Audit Log</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--secondary)] mb-5">
+          <button id="tab-login" type="button" class="py-2 rounded-lg text-sm font-semibold bg-[var(--card)] text-[var(--foreground)] shadow-sm transition">เข้าสู่ระบบ</button>
+          <button id="tab-register" type="button" class="py-2 rounded-lg text-sm font-semibold text-[var(--muted-foreground)] transition">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <form id="login-form" class="space-y-3">
+          <div class="space-y-1">
+            <label for="login-id" class="block text-xs font-semibold text-[var(--muted-foreground)]">ชื่อผู้ใช้ หรือ อีเมล</label>
+            <input id="login-id" type="text" required placeholder="demo_ram หรือ admin" class="w-full px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+          </div>
+          <div class="space-y-1">
+            <label for="login-pw" class="block text-xs font-semibold text-[var(--muted-foreground)]">รหัสผ่าน</label>
+            <input id="login-pw" type="password" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+          </div>
+          <div id="login-err" class="hidden text-xs px-3 py-2 rounded-lg bg-[var(--error)]/10 text-[var(--error)] font-medium"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm hover:opacity-95 transition">เข้าสู่ระบบ</button>
+
+          <div class="flex items-center gap-3 py-1 text-xs text-[var(--muted-foreground)]">
+            <span class="flex-1 h-px bg-[var(--border)]"></span>
+            <span>เข้าทดลองเล่นทันที (1 คลิก)</span>
+            <span class="flex-1 h-px bg-[var(--border)]"></span>
+          </div>
+
+          <button id="btn-demo-admin" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30 font-bold text-sm hover:opacity-90 transition">
+            🛡️ เข้าสู่ระบบแอดมิน (Admin Dashboard)
+          </button>
+          <button id="btn-demo-login" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold text-sm hover:opacity-90 transition">
+            🎓 เข้าใช้งานฝั่งนักศึกษา (ต้นกล้า • รัฐศาสตร์ หัวหมาก)
+          </button>
+          <p class="text-center text-xs text-[var(--muted-foreground)]">
+            แอดมิน: <code class="px-1 rounded bg-[var(--secondary)]">admin</code> / <code class="px-1 rounded bg-[var(--secondary)]">adminram1234</code> • นศ.: <code class="px-1 rounded bg-[var(--secondary)]">demo_ram</code> / <code class="px-1 rounded bg-[var(--secondary)]">rammate1234</code>
+          </p>
+        </form>
+
+        <form id="register-form" class="space-y-3 hidden">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+            <div id="reg-avatar-preview" class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-[var(--border)]"></div>
+            <div>
+              <div class="text-sm font-semibold">อวตาร์เริ่มต้นของคุณ</div>
+              <button id="btn-reg-random" type="button" class="mt-1 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">🎲 สุ่มอวตาร์ใหม่</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="reg-nick" type="text" required placeholder="ชื่อเล่น (เช่น บีม)" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            <input id="reg-user" type="text" required placeholder="ชื่อผู้ใช้ (อังกฤษ)" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            <input id="reg-email" type="email" required placeholder="อีเมล" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            <input id="reg-pw" type="password" required placeholder="รหัสผ่าน (4+ ตัว)" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            <select id="reg-faculty" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></select>
+            <select id="reg-campus" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+              <option value="หัวหมาก">หัวหมาก (ราม 1)</option>
+              <option value="บางนา">บางนา (ราม 2)</option>
+              <option value="ภูมิภาค/ออนไลน์">ภูมิภาค / ออนไลน์</option>
+            </select>
+          </div>
+          <div id="reg-err" class="hidden text-xs px-3 py-2 rounded-lg bg-[var(--error)]/10 text-[var(--error)] font-medium"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm">สร้างบัญชีและเริ่มแชท</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:w-60 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex-col p-4 gap-4 h-screen sticky top-0">
+      <div class="flex items-center gap-2.5 px-1">
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-sm relative shrink-0">
+          RM
+          <span class="w-2 h-2 rounded-full bg-[var(--warning)] absolute bottom-1 right-1"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base leading-tight">RamMate</div>
+          <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span>5,000++ Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex flex-col gap-1 flex-1" id="desktop-nav">
+        <button data-view="chat" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>💬</span><span>แชททั้งหมด</span><span id="badge-blind" class="hidden ml-auto px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">0</span></button>
+        <button data-view="blind" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>🎭</span><span>สุ่มแชท Blind</span></button>
+        <button data-view="discover" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>✨</span><span>หาเพื่อน / หาคู่</span></button>
+        <button data-view="community" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>🏛️</span><span>คอมมู ม.ราม</span></button>
+        <button data-view="avatar" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>🎨</span><span>แต่งอวตาร์</span></button>
+        <button data-view="profile" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>👤</span><span>โปรไฟล์ฉัน</span></button>
+        <button id="nav-admin" data-view="admin" class="nav-btn hidden flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition"><span>🛡️</span><span>ระบบแอดมิน</span><span id="badge-reports" class="hidden ml-auto px-2 py-0.5 rounded-full text-xs bg-[var(--error)] text-white">0</span></button>
+      </nav>
+
+      <div class="pt-3 border-t border-[var(--border)] flex items-center gap-2">
+        <button id="rail-user-btn" type="button" class="flex items-center gap-2.5 flex-1 min-w-0 p-1.5 rounded-xl hover:bg-[var(--secondary)] text-left transition">
+          <div id="rail-avatar" class="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-[var(--border)]"></div>
+          <div class="min-w-0">
+            <div id="rail-nick" class="text-xs font-bold truncate">-</div>
+            <div id="rail-sub" class="text-xs text-[var(--muted-foreground)] truncate">-</div>
+          </div>
+        </button>
+        <button id="btn-logout" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">ออก</button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-xs">RM</div>
+        <span class="font-bold text-sm">RamMate</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="mobile-admin-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-[var(--primary)]/15 text-[var(--primary)] text-xs font-bold">🛡️ แอดมิน</button>
+        <button id="mobile-quick-blind" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">🎭 สุ่มแชท</button>
+        <button id="mobile-logout" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)]">ออก</button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex-1 min-w-0 pb-16 md:pb-0 md:h-screen flex flex-col overflow-hidden">
+      <!-- Live Announcement Banner -->
+      <div id="ann-banner" class="hidden px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-[var(--warning)] text-black font-bold">📣 ประกาศ</span>
+          <strong id="ann-banner-title"></strong>
+          <span id="ann-banner-msg" class="opacity-90"></span>
+        </div>
+        <button id="btn-close-ann" type="button" class="px-2 py-0.5 rounded hover:bg-white/10 font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-hidden relative">
+        <!-- 1. CHAT VIEW -->
+        <section id="view-chat" class="app-view h-full">
+          <div class="grid grid-cols-1 md:grid-cols-12 h-full">
+            <div id="chat-list-col" class="md:col-span-4 border-r border-[var(--border)] bg-[var(--card)] flex flex-col h-full overflow-hidden">
+              <div class="p-4 pb-2 flex items-center justify-between gap-2">
+                <div>
+                  <h1 class="text-lg font-bold leading-tight">ข้อความ</h1>
+                  <p class="text-xs text-[var(--muted-foreground)]">แชทส่วนตัว &amp; สุ่มแชท Blind Chat</p>
+                </div>
+                <button id="btn-quick-blind" type="button" class="px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold">🎭 สุ่มแชท</button>
+              </div>
+              <div class="px-4 pb-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+                <button data-rfilter="all" class="rfilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">ทั้งหมด</button>
+                <button data-rfilter="blind" class="rfilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">Blind Chat</button>
+                <button data-rfilter="direct" class="rfilter-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">แชทปกติ</button>
+              </div>
+              <div id="room-list" class="flex-1 overflow-y-auto px-2.5 pb-4 space-y-1"></div>
+            </div>
+
+            <div id="chat-thread-col" class="hidden md:flex md:col-span-8 flex-col bg-[var(--background)] h-full min-w-0 overflow-hidden">
+              <div id="chat-empty" class="m-auto text-center max-w-sm p-6 space-y-3">
+                <div id="chat-empty-av" class="w-24 h-24 rounded-3xl overflow-hidden mx-auto border border-[var(--border)]"></div>
+                <h2 class="text-lg font-bold">พร้อมเริ่มบทสนทนาใหม่ไหม?</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">เลือกห้องแชททางซ้าย หรือกดสุ่มแชทแบบไม่เปิดหน้า (Blind Chat) เพื่อทำความรู้จักเพื่อนใหม่ ม.ราม ผ่านอวตาร์ก่อนได้เลย</p>
+                <div class="flex flex-wrap gap-2 justify-center pt-1">
+                  <button id="btn-empty-blind" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">🎭 เริ่มสุ่มแชท Blind Chat</button>
+                  <button id="btn-empty-discover" type="button" class="px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">✨ หาเพื่อนในมหาลัย</button>
+                </div>
+              </div>
+
+              <div id="chat-active" class="hidden flex flex-col h-full min-h-0">
+                <div class="px-4 py-3 bg-[var(--card)] border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="btn-back-rooms" type="button" class="md:hidden px-2 py-1 rounded-lg bg-[var(--secondary)] text-xs font-bold">←</button>
+                    <div id="thread-avatar" class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-[var(--border)]"></div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <h2 id="thread-name" class="text-sm font-bold truncate">-</h2>
+                        <span id="thread-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold"></span>
+                      </div>
+                      <div id="thread-sub" class="text-xs text-[var(--muted-foreground)] truncate">-</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-reveal" type="button" class="hidden px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">🔓 ขอเปิดโปรไฟล์</button>
+                    <button id="btn-view-partner" type="button" class="hidden px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold">ดูโปรไฟล์</button>
+                    <button id="btn-report-partner" type="button" title="แจ้งรายงานแอดมิน" class="px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] text-xs">🚩</button>
+                  </div>
+                </div>
+
+                <div id="blind-banner" class="hidden px-4 py-2 bg-[var(--secondary)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+                  <div>
+                    <span class="font-bold">🎭 โหมดไม่เปิดหน้า (Blind Chat)</span>
+                    <span class="text-[var(--muted-foreground)] ml-1">ซ่อนชื่อจริง คณะ และ IG อยู่ — กดขอเปิดโปรไฟล์เมื่อพร้อมทั้งคู่</span>
+                  </div>
+                  <div id="blind-banner-tags" class="flex flex-wrap gap-1"></div>
+                </div>
+
+                <div id="msg-feed" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+                <div id="typing-row" class="hidden px-5 py-1.5 text-xs text-[var(--muted-foreground)] flex items-center gap-2 shrink-0">
+                  <span class="inline-flex gap-1"><i class="typing-dot w-1.5 h-1.5 rounded-full bg-[var(--muted-foreground)] block"></i><i class="typing-dot w-1.5 h-1.5 rounded-full bg-[var(--muted-foreground)] block"></i><i class="typing-dot w-1.5 h-1.5 rounded-full bg-[var(--muted-foreground)] block"></i></span>
+                  <span id="typing-label">กำลังพิมพ์...</span>
+                </div>
+
+                <div id="sticker-drawer" class="hidden px-4 py-3 bg-[var(--card)] border-t border-[var(--border)] shrink-0">
+                  <div class="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
+                    <span>สติกเกอร์อวตาร์ของคุณ</span>
+                    <button id="btn-close-stickers" type="button" class="text-[var(--link)]">ปิด</button>
+                  </div>
+                  <div id="sticker-grid" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+                </div>
+
+                <div id="ice-drawer" class="hidden px-4 py-3 bg-[var(--card)] border-t border-[var(--border)] shrink-0">
+                  <div class="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
+                    <span>คำถามละลายพฤติกรรม เด็ก ม.ราม</span>
+                    <button id="btn-close-ice" type="button" class="text-[var(--link)]">ปิด</button>
+                  </div>
+                  <div id="ice-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <form id="chat-form" class="p-3 bg-[var(--card)] border-t border-[var(--border)] flex items-center gap-2 shrink-0">
+                  <button id="btn-stickers" type="button" class="w-9 h-9 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center text-base shrink-0">😊</button>
+                  <button id="btn-ice" type="button" class="w-9 h-9 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center text-base shrink-0">💡</button>
+                  <input id="chat-input" type="text" autocomplete="off" placeholder="พิมพ์ข้อความคุยกันเลย..." class="flex-1 min-w-0 px-3.5 py-2 rounded-full bg-[var(--background)] border border-[var(--border)] text-sm" />
+                  <button type="submit" class="px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold shrink-0">ส่ง</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BLIND CHAT LOBBY -->
+        <section id="view-blind" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div class="text-center space-y-1.5">
+              <h1 class="text-2xl font-bold">สุ่มแชทไม่เปิดหน้า (Blind Chat)</h1>
+              <p class="text-sm text-[var(--muted-foreground)]">โชว์แค่อวตาร์และโค้ดเนมก่อน คุยจนคลิกแล้วค่อยกด “ขอเปิดโปรไฟล์” เพื่อปลดล็อกตัวตนจริงพร้อมกัน</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-center gap-6 py-3 border-b border-[var(--border)]">
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="blind-my-av" class="w-20 h-20 rounded-2xl overflow-hidden border border-[var(--border)]"></div>
+                  <span class="text-xs font-semibold text-[var(--muted-foreground)]">อวตาร์ของคุณ</span>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-[var(--secondary)] flex items-center justify-center text-xl">🎭</div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="blind-mystery" class="w-20 h-20 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-3xl font-extrabold">?</div>
+                  <span class="text-xs font-semibold text-[var(--muted-foreground)]">คู่สุ่ม ม.ราม</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">เลือกโหมด</div>
+                <div class="flex flex-wrap gap-2">
+                  <button data-bmode="all" class="bmode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">ได้หมด</button>
+                  <button data-bmode="friend" class="bmode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">หาเพื่อนใหม่</button>
+                  <button data-bmode="dating" class="bmode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">หาคนคุย / หาคู่</button>
+                  <button data-bmode="study" class="bmode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">หาเพื่อนติวสอบ</button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-[var(--muted-foreground)]">เลือกวิทยาเขต</div>
+                <div class="flex flex-wrap gap-2">
+                  <button data-bcampus="all" class="bcampus-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">ทุกวิทยาเขต</button>
+                  <button data-bcampus="หัวหมาก" class="bcampus-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">หัวหมาก (ราม 1)</button>
+                  <button data-bcampus="บางนา" class="bcampus-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">บางนา (ราม 2)</button>
+                </div>
+              </div>
+              <div id="blind-searching" class="hidden p-3.5 rounded-xl bg-[var(--secondary)] flex items-center gap-3 text-xs">
+                <span class="w-5 h-5 rounded-full border-2 border-[var(--primary)] border-t-transparent animate-spin shrink-0"></span>
+                <div class="flex-1 font-bold">กำลังสุ่มหาคู่คุย ม.ราม ที่ตรงใจ...</div>
+                <button id="btn-cancel-blind" type="button" class="px-3 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold">ยกเลิก</button>
+              </div>
+              <button id="btn-start-blind" type="button" class="w-full py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">🎭 เริ่มสุ่มแชทตอนนี้เลย</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DISCOVER -->
+        <section id="view-discover" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-5xl mx-auto space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold">หาเพื่อน &amp; หาคู่ ม.ราม</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">กรองตามเป้าหมายและวิทยาเขต กดทักทายเพื่อเปิดห้องแชทได้ทันที</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="disc-intent" class="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
+                  <option value="all">ทุกเป้าหมาย</option>
+                  <option value="friend">หาเพื่อน</option>
+                  <option value="dating">หาคนคุย / หาคู่</option>
+                  <option value="study">หาเพื่อนติวสอบ</option>
+                </select>
+                <select id="disc-campus" class="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
+                  <option value="all">ทุกวิทยาเขต</option>
+                  <option value="หัวหมาก">หัวหมาก</option>
+                  <option value="บางนา">บางนา</option>
+                </select>
+              </div>
+            </div>
+            <div id="discover-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- 4. COMMUNITY -->
+        <section id="view-community" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <h1 class="text-xl font-bold">คอมมูนักศึกษา ม.ราม</h1>
+            <form id="post-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex gap-3">
+                <div id="composer-av" class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-[var(--border)]"></div>
+                <textarea id="post-text" rows="2" placeholder="แชร์เรื่องราว ชวนติว หรือหาเพื่อนกินข้าวหน้าม.ราม..." class="flex-1 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm resize-none"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <select id="post-cat" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+                    <option value="หัวหมาก">หัวหมาก</option><option value="บางนา">บางนา</option><option value="หาเพื่อนติว">หาเพื่อนติว</option><option value="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</option><option value="รีวิววิชา">รีวิววิชา</option><option value="ทั่วไป">ทั่วไป</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                    <input id="post-anon" type="checkbox" class="accent-[var(--primary)]" />
+                    <span>โพสต์ไม่ระบุตัวตน</span>
+                  </label>
+                </div>
+                <button type="submit" class="px-4 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">โพสต์เลย</button>
+              </div>
+            </form>
+            <div id="cat-pills" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+            <div id="post-feed" class="space-y-3.5"></div>
+          </div>
+        </section>
+
+        <!-- 5. AVATAR STUDIO -->
+        <section id="view-avatar" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-5xl mx-auto space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold">สตูดิโอแต่งอวตาร์</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">อวตาร์ของคุณจะแสดงใน Blind Chat คอมมู และสร้างสติกเกอร์แชทอัตโนมัติ</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btn-st-random" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">🎲 สุ่มลุค</button>
+                <button id="btn-st-save" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">บันทึกอวตาร์</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-4 space-y-4">
+                <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 text-center space-y-2">
+                  <div id="st-live-av" class="w-48 h-48 mx-auto rounded-3xl overflow-hidden border border-[var(--border)]"></div>
+                  <div id="st-name" class="font-bold text-base">-</div>
+                  <div id="st-sub" class="text-xs text-[var(--muted-foreground)]">-</div>
+                </div>
+                <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+                  <div class="text-xs font-bold text-[var(--muted-foreground)] mb-2.5">ตัวอย่างสติกเกอร์แชท</div>
+                  <div id="st-stickers" class="grid grid-cols-3 gap-2"></div>
+                </div>
+              </div>
+              <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+                <div id="st-tabs" class="flex gap-1.5 overflow-x-auto pb-2 border-b border-[var(--border)] no-scrollbar"></div>
+                <div id="st-options" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PROFILE -->
+        <section id="view-profile" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="text-xl font-bold">จัดการโปรไฟล์</h1>
+              <button id="btn-prof-avatar" type="button" class="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">🎨 แต่งอวตาร์</button>
+            </div>
+            <form id="profile-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-4 pb-4 border-b border-[var(--border)]">
+                <div id="prof-av" class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 border border-[var(--border)]"></div>
+                <div>
+                  <div id="prof-disp-nick" class="text-lg font-bold">-</div>
+                  <div id="prof-disp-meta" class="text-xs text-[var(--muted-foreground)]">-</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="pf-nick" type="text" required placeholder="ชื่อเล่น" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                <select id="pf-faculty" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></select>
+                <select id="pf-campus" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"><option value="หัวหมาก">หัวหมาก</option><option value="บางนา">บางนา</option><option value="ภูมิภาค/ออนไลน์">ภูมิภาค/ออนไลน์</option></select>
+                <input id="pf-social" type="text" placeholder="IG / LINE" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+              </div>
+              <textarea id="pf-bio" rows="2" placeholder="แนะนำตัว..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></textarea>
+              <div id="pf-tags" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">บันทึกโปรไฟล์</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 7. ADMIN DASHBOARD -->
+        <section id="view-admin" class="app-view hidden h-full overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h1 class="text-xl font-bold">🛡️ ศูนย์ควบคุมแอดมิน RamMate (5,000++ Scale)</h1>
+                <p class="text-xs text-[var(--muted-foreground)]">จัดการสมาชิก ให้ป้ายยืนยัน นศ. แบนผู้ใช้ ตรวจคิวรายงาน ตรวจสอบโพสต์ไม่ระบุตัวตน และยิงประกาศสด</p>
+              </div>
+            </div>
+
+            <div id="adm-subtabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <button data-atab="overview" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">ภาพรวมระบบ</button>
+              <button data-atab="users" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">จัดการสมาชิก</button>
+              <button data-atab="reports" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">คิวแจ้งรายงาน</button>
+              <button data-atab="posts" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">จัดการโพสต์</button>
+              <button data-atab="announcements" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">ประกาศสด</button>
+              <button data-atab="logs" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">ประวัติแอดมิน</button>
+            </div>
+
+            <div id="adm-panel-overview" class="adm-panel space-y-4">
+              <div id="adm-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+                  <div class="text-sm font-bold">สัดส่วนวิทยาเขต &amp; คณะยอดนิยม</div>
+                  <div id="adm-bars" class="space-y-2.5 text-xs"></div>
+                </div>
+                <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2 text-xs">
+                  <div class="text-sm font-bold mb-2">สถานะสถาปัตยกรรมรองรับ 5,000++ คน</div>
+                  <div class="flex justify-between py-1.5 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Production DB</span><strong>PostgreSQL 16 Connection Pool (30 conns)</strong></div>
+                  <div class="flex justify-between py-1.5 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Multi-Node Realtime</span><strong>Redis 7 Pub/Sub + WS Heartbeat 30s</strong></div>
+                  <div class="flex justify-between py-1.5 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Broadcast Storm Guard</span><strong>Throttled Presence (4s tick) + 16KB Cap</strong></div>
+                  <div class="flex justify-between py-1.5 border-b border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Security &amp; Abuse</span><strong>Helmet + Rate Limiter + Block/Report</strong></div>
+                  <div class="flex justify-between py-1.5"><span class="text-[var(--muted-foreground)]">Deploy Ready</span><strong>Docker Compose + Render.yaml Blueprint</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="adm-panel-users" class="adm-panel hidden space-y-3">
+              <input id="adm-user-q" type="search" placeholder="ค้นหาชื่อเล่น, @username, คณะ..." class="w-full max-w-sm px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs" />
+              <div id="adm-users-list" class="space-y-2"></div>
+            </div>
+
+            <div id="adm-panel-reports" class="adm-panel hidden space-y-3">
+              <div id="adm-reports-list" class="space-y-2.5"></div>
+            </div>
+
+            <div id="adm-panel-posts" class="adm-panel hidden space-y-3">
+              <div class="text-xs text-[var(--muted-foreground)]">แอดมินสามารถเห็นตัวตนจริงของโพสต์ไม่ระบุตัวตนเพื่อจัดการสแปมหรือการคุกคาม</div>
+              <div id="adm-posts-list" class="space-y-2.5"></div>
+            </div>
+
+            <div id="adm-panel-announcements" class="adm-panel hidden space-y-4">
+              <form id="adm-ann-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+                <div class="text-sm font-bold">📣 ส่งประกาศสด (Live Broadcast) ขึ้นแถบด้านบนทุกคน</div>
+                <input id="adm-ann-title" type="text" required placeholder="หัวข้อประกาศ เช่น กิจกรรม Blind Chat คืนวันศุกร์!" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                <textarea id="adm-ann-msg" rows="2" required placeholder="รายละเอียดประกาศ..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></textarea>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">เผยแพร่ประกาศทันที</button>
+              </form>
+              <div id="adm-ann-list" class="space-y-2"></div>
+            </div>
+
+            <div id="adm-panel-logs" class="adm-panel hidden space-y-2">
+              <div id="adm-logs-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)] border-t border-[var(--border)] grid grid-cols-6 h-16">
+      <button data-view="chat" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">💬</span><span class="text-xs font-semibold">แชท</span></button>
+      <button data-view="blind" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">🎭</span><span class="text-xs font-semibold">สุ่ม</span></button>
+      <button data-view="discover" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">✨</span><span class="text-xs font-semibold">เพื่อน</span></button>
+      <button data-view="community" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">🏛️</span><span class="text-xs font-semibold">คอมมู</span></button>
+      <button data-view="avatar" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">🎨</span><span class="text-xs font-semibold">อวตาร์</span></button>
+      <button data-view="profile" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-base"><span class="leading-none">👤</span><span class="text-xs font-semibold">ฉัน</span></button>
+    </nav>
+  </div>
+
+  <!-- PARTNER PROFILE MODAL -->
+  <div id="partner-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 w-full max-w-sm relative anim-in">
+      <button id="btn-close-modal" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[var(--secondary)] text-xs font-bold">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 w-full max-w-sm relative anim-in space-y-3">
+      <button id="btn-close-rep" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[var(--secondary)] text-xs font-bold">✕</button>
+      <h2 class="text-base font-bold">🚩 แจ้งรายงานถึงแอดมิน</h2>
+      <form id="report-form" class="space-y-3">
+        <select id="rep-reason" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+          <option value="ใช้ถ้อยคำไม่สุภาพ / คุกคาม">ใช้ถ้อยคำไม่สุภาพ / คุกคาม</option>
+          <option value="สแปม / โฆษณา / ขายของ">สแปม / โฆษณา / ขายของ</option>
+          <option value="แอบอ้างตัวตน">แอบอ้างตัวตน</option>
+        </select>
+        <textarea id="rep-details" rows="2" placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></textarea>
+        <button type="submit" class="w-full py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">ส่งรายงานเข้าคิวแอดมิน</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const STORAGE_KEY = 'rammate_v2_admin_preview';
+    const RU_FACULTIES = ['คณะนิติศาสตร์','คณะบริหารธุรกิจ','คณะมนุษยศาสตร์','คณะศึกษาศาสตร์','คณะวิทยาศาสตร์','คณะรัฐศาสตร์','คณะเศรษฐศาสตร์','คณะสื่อสารมวลชน','คณะวิศวกรรมศาสตร์','คณะศิลปกรรมศาสตร์','คณะพัฒนาทรัพยากรมนุษย์','คณะสาธารณสุขศาสตร์','คณะทัศนมาตรศาสตร์','คณะธุรกิจการบริการ'];
+    const INTENT_LABELS = { all: 'เพื่อน / คุย / คอมมู', friend: 'หาเพื่อน', dating: 'หาคนคุย / หาคู่', study: 'หาเพื่อนติวสอบ' };
+    const PRESET_INTERESTS = ['คาเฟ่หน้าม.','หมาล่า','ติวสอบ','วิ่งกกท.','ตลาดนัดกกท.','ราม2บางนา','ดูหนัง','เล่นเกม','บอร์ดเกม','ถ่ายรูปฟิล์ม','ชาบู','ชีทสรุป','แมว'];
+    const RU_ICEBREAKERS = ['ปกติเข้าเรียนตึกไหนบ่อยสุด หรือสายดูคลิปย้อนหลัง? 🏛️','แนะนำร้านของอร่อยหน้าม.ราม หรือตลาดนัมเบอร์วันหน่อย! 🍜','เทอมนี้ลงกี่หน่วยกิต มีวิชาไหนโหดสุดไหม? 📚','ตอนเย็นชอบเดินตลาดนัด กกท. หรือไปนั่งคาเฟ่? ☕'];
+    const CODENAMES = ['นักสู้ตึก KLB','สายคาเฟ่หน้าม.','เด็กหอหัวหมาก','สายชิลบางนา','เด็กหอสมุดกลาง','สายตลาดนัด กกท.'];
+
+    const PALETTES = {
+      bg: [{ id:'cream',label:'ครีมอุ่น',fill:'#F7EFE1',accent:'#E8D7B9'},{id:'sky',label:'ฟ้าสดใส',fill:'#E2EFFB',accent:'#C1DCF7'},{id:'peach',label:'พีชละมุน',fill:'#FCE8DC',accent:'#F7CCB4'},{id:'mint',label:'มิ้นต์ชิล',fill:'#DFF4EC',accent:'#B8E5D4'},{id:'gold',label:'ทองม.ราม',fill:'#FBF0D5',accent:'#F0D595'},{id:'navy',label:'น้ำเงินม.ราม',fill:'#DCE4F4',accent:'#B8C8E8'},{id:'blush',label:'ชมพูซากุระ',fill:'#FBE6EB',accent:'#F5C4D0'}],
+      skin: [{id:'porcelain',label:'ขาวอมชมพู',fill:'#FFE7DA',shadow:'#F1C7B3',blush:'#F4A5AE'},{id:'ivory',label:'ขาวเหลือง',fill:'#FBDCC4',shadow:'#E6BD9E',blush:'#F09D9A'},{id:'warm',label:'กลางอุ่น',fill:'#F0C49E',shadow:'#D9A57B',blush:'#E58E86'},{id:'honey',label:'น้ำผึ้ง',fill:'#DFAA7D',shadow:'#C38B5E',blush:'#D47B73'},{id:'tan',label:'แทนสวย',fill:'#C68C5F',shadow:'#A86E43',blush:'#BA655F'}],
+      hairColor: [{id:'black',label:'ดำขลับ',fill:'#222631'},{id:'espresso',label:'น้ำตาลเข้ม',fill:'#3E2B23'},{id:'chestnut',label:'ช็อกโกแลต',fill:'#6B422C'},{id:'caramel',label:'คาราเมล',fill:'#A86B3C'},{id:'navy',label:'น้ำเงินเข้ม',fill:'#223A66'},{id:'rose',label:'ชมพูพาสเทล',fill:'#D47B92'}],
+      hairStyle: [{id:'curtain',label:'แสกกลาง'},{id:'short',label:'สั้นเรียบร้อย'},{id:'fringe',label:'หน้าม้าชิล'},{id:'wolf',label:'วูล์ฟคัต'},{id:'long',label:'ผมยาวสลวย'},{id:'bob',label:'บ๊อบประบ่า'},{id:'ponytail',label:'หางม้าสูง'},{id:'buns',label:'ดังโงะคู่'}],
+      eyes: [{id:'round',label:'ตากลม'},{id:'happy',label:'ตายิ้ม'},{id:'almond',label:'ตาคมคูล'},{id:'sparkle',label:'ตาประกาย'},{id:'wink',label:'ขยิบตา'},{id:'chill',label:'ชิลๆ'}],
+      mouth: [{id:'smile',label:'ยิ้มละมุน'},{id:'grin',label:'ยิ้มกว้าง'},{id:'cat',label:'ปากแมว :3'},{id:'smirk',label:'ยิ้มมุมปาก'},{id:'laugh',label:'หัวเราะ'}],
+      outfit: [{id:'ru_uniform',label:'ชุด นศ. ม.ราม'},{id:'hoodie',label:'ฮู้ดดี้'},{id:'workshop',label:'เสื้อช็อป'},{id:'cardigan',label:'คาร์ดิแกน'},{id:'street',label:'สตรีท'},{id:'denim',label:'ยีนส์'}],
+      accessory: [{id:'none',label:'ไม่ใส่'},{id:'glasses',label:'แว่นตากลม'},{id:'sunglasses',label:'แว่นกันแดด'},{id:'headphones',label:'หูฟัง'},{id:'cap',label:'หมวกแก๊ป'},{id:'ribbon',label:'โบว์ติดผม'}]
+    };
+    const STICKERS = [
+      { id:'wave',emoji:'👋',eyes:'happy',mouth:'grin',bg:'#1B3F8B',text:'หวัดดี!' },
+      { id:'heart',emoji:'💛',eyes:'sparkle',mouth:'cat',bg:'#D94E67',text:'เขินเลย 💛' },
+      { id:'study',emoji:'📚',eyes:'almond',mouth:'smirk',bg:'#2563EB',text:'สู้สอบ!' },
+      { id:'coffee',emoji:'☕',eyes:'chill',mouth:'smile',bg:'#8A5A2B',text:'คาเฟ่ไหม' },
+      { id:'laugh',emoji:'😂',eyes:'happy',mouth:'laugh',bg:'#C68416',text:'5555 😂' },
+      { id:'reveal',emoji:'🎭',eyes:'wink',mouth:'smirk',bg:'#132238',text:'เปิดหน้ากัน?' }
+    ];
+    const STUDIO_PARTS = [{key:'outfit',label:'ชุดเสื้อผ้า'},{key:'hairStyle',label:'ทรงผม'},{key:'hairColor',label:'สีผม'},{key:'eyes',label:'ดวงตา'},{key:'mouth',label:'ปาก'},{key:'accessory',label:'เครื่องประดับ'},{key:'skin',label:'สีผิว'},{key:'bg',label:'พื้นหลัง'}];
+
+    const findP = (g, id) => PALETTES[g].find(x => x.id === id) || PALETTES[g][0];
+    function renderAvatarSVG(raw = {}) {
+      const cfg = { bg:'cream',skin:'warm',hairStyle:'curtain',hairColor:'espresso',eyes:'round',mouth:'smile',outfit:'ru_uniform',accessory:'none',...raw };
+      const bg = findP('bg',cfg.bg), skin = findP('skin',cfg.skin), c = findP('hairColor',cfg.hairColor).fill, ink = '#1A2438';
+      const hb = { long:`<path d="M46 78 C40 112 38 152 46 184 L154 184 C162 152 160 112 154 78 C150 42 130 28 100 28 C70 28 50 42 46 78 Z" fill="${c}"/>`, bob:`<path d="M47 76 C42 104 42 134 55 148 L145 148 C158 134 158 104 153 76 C148 44 128 30 100 30 C72 30 52 44 47 76 Z" fill="${c}"/>`, wolf:`<path d="M47 74 C42 98 42 126 52 146 L148 146 C158 126 158 98 153 74 C148 42 128 28 100 28 C72 28 52 42 47 74 Z" fill="${c}"/>`, ponytail:`<path d="M132 48 C162 50 176 80 166 124 C162 136 154 140 148 130 C152 104 148 76 130 68 Z" fill="${c}"/><circle cx="136" cy="54" r="9" fill="#D99B26"/>`, buns:`<circle cx="54" cy="48" r="20" fill="${c}"/><circle cx="146" cy="48" r="20" fill="${c}"/>` }[cfg.hairStyle] || `<path d="M52 72 C52 42 72 30 100 30 C128 30 148 42 148 72 L146 98 L54 98 Z" fill="${c}"/>`;
+      const hf = { short:`<path d="M54 84 C52 46 72 30 100 30 C128 30 148 46 146 84 C140 66 130 58 118 56 C108 66 90 66 78 58 C66 60 58 70 54 84 Z" fill="${c}"/>`, curtain:`<path d="M52 94 C50 48 70 30 100 30 C130 30 150 48 148 94 C140 74 134 62 114 58 C108 72 104 78 100 72 C96 78 92 72 86 58 C66 62 60 74 52 94 Z" fill="${c}"/>`, fringe:`<path d="M52 88 C50 48 70 30 100 30 C130 30 150 48 148 88 C142 70 134 68 128 74 L120 64 L112 75 L100 66 L88 76 L78 65 L70 75 C64 68 58 72 52 88 Z" fill="${c}"/>`, wolf:`<path d="M50 96 C48 46 70 28 100 28 C130 28 152 46 150 96 C142 76 136 68 126 78 L118 62 L106 78 L98 60 L88 78 L76 62 L68 78 C60 70 56 80 50 96 Z" fill="${c}"/>` }[cfg.hairStyle] || `<path d="M52 94 C50 48 70 30 100 30 C130 30 150 48 148 94 C142 70 130 58 112 56 C102 68 88 70 74 64 C62 66 56 76 52 94 Z" fill="${c}"/>`;
+      const ey = { happy:`<path d="M73 102 Q81 94 89 102 M111 102 Q119 94 127 102" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`, almond:`<ellipse cx="81" cy="100" rx="6.5" ry="4.5" fill="${ink}"/><ellipse cx="119" cy="100" rx="6.5" ry="4.5" fill="${ink}"/><circle cx="83" cy="99" r="1.8" fill="#FFF"/><circle cx="121" cy="99" r="1.8" fill="#FFF"/>`, sparkle:`<circle cx="81" cy="100" r="6.8" fill="${ink}"/><circle cx="119" cy="100" r="6.8" fill="${ink}"/><circle cx="78.8" cy="97.5" r="2.6" fill="#FFF"/><circle cx="116.8" cy="97.5" r="2.6" fill="#FFF"/>`, wink:`<circle cx="81" cy="100" r="6" fill="${ink}"/><circle cx="79" cy="98" r="2.1" fill="#FFF"/><path d="M111 101 Q119 94 127 101" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`, chill:`<circle cx="81" cy="101" r="5.5" fill="${ink}"/><circle cx="119" cy="101" r="5.5" fill="${ink}"/><path d="M73 97 L89 97 M111 97 L127 97" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>` }[cfg.eyes] || `<circle cx="81" cy="100" r="6" fill="${ink}"/><circle cx="119" cy="100" r="6" fill="${ink}"/><circle cx="79" cy="98" r="2.1" fill="#FFF"/><circle cx="117" cy="98" r="2.1" fill="#FFF"/>`;
+      const mo = { grin:`<path d="M88 119 Q100 131 112 119 Z" fill="#FFF" stroke="${ink}" stroke-width="2.4"/>`, cat:`<path d="M89 121 Q94.5 126 100 120 Q105.5 126 111 121" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`, smirk:`<path d="M92 122 Q103 124 111 118" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`, laugh:`<path d="M87 118 Q100 134 113 118 Z" fill="#D46672" stroke="${ink}" stroke-width="2.4"/>` }[cfg.mouth] || `<path d="M90 120 Q100 128 110 120" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+      const out = { ru_uniform:`<path d="M40 198 C44 162 66 150 100 150 C134 150 156 162 160 198 Z" fill="#FFF" stroke="#D5DCE8" stroke-width="2"/><path d="M95 162 L105 162 L107 198 L93 198 Z" fill="#1B3F8B"/><circle cx="124" cy="174" r="5" fill="#D99B26"/>`, hoodie:`<path d="M38 198 C42 160 64 148 100 148 C136 148 158 160 162 198 Z" fill="#3B6EA5"/><path d="M90 164 L88 184 M110 164 L112 184" stroke="#FFF" stroke-width="2.6" stroke-linecap="round"/>`, workshop:`<path d="M38 198 C42 160 64 148 100 148 C136 148 158 160 162 198 Z" fill="#7A2633"/><path d="M84 149 L100 168 L116 149" fill="#FFF"/>`, cardigan:`<path d="M38 198 C42 160 64 148 100 148 C136 148 158 160 162 198 Z" fill="#C98A4B"/><path d="M84 149 L100 198 L116 149 Z" fill="#FFF9F0"/>`, denim:`<path d="M38 198 C42 160 64 148 100 148 C136 148 158 160 162 198 Z" fill="#4B6F99"/><path d="M86 149 L100 176 L114 149 Z" fill="#F4F6FA"/>`, street:`<path d="M38 198 C42 160 64 148 100 148 C136 148 158 160 162 198 Z" fill="#283345"/><path d="M84 150 Q100 164 116 150" stroke="#D99B26" stroke-width="4" fill="none"/>` }[cfg.outfit] || '';
+      const acc = { glasses:`<g stroke="#1E293B" stroke-width="2.6" fill="rgba(255,255,255,0.2)"><circle cx="80" cy="100" r="13"/><circle cx="120" cy="100" r="13"/><path d="M93 100 Q100 97 107 100" fill="none"/></g>`, sunglasses:`<g><rect x="65" y="90" width="30" height="19" rx="7" fill="#182234" stroke="#D99B26" stroke-width="2"/><rect x="105" y="90" width="30" height="19" rx="7" fill="#182234" stroke="#D99B26" stroke-width="2"/></g>`, headphones:`<g><path d="M48 92 C48 38 152 38 152 92" stroke="#1B3F8B" stroke-width="7" fill="none"/><rect x="40" y="84" width="14" height="30" rx="7" fill="#1B3F8B"/><rect x="146" y="84" width="14" height="30" rx="7" fill="#1B3F8B"/></g>`, cap:`<g><path d="M52 68 C54 34 146 34 148 68 Z" fill="#1B3F8B"/><path d="M44 68 C70 58 134 58 164 70 C150 76 74 75 44 68 Z" fill="#132D66"/></g>`, ribbon:`<g transform="translate(132,54) rotate(18)"><ellipse cx="-10" cy="0" rx="10" ry="6" fill="#E05A6D"/><ellipse cx="10" cy="0" rx="10" ry="6" fill="#E05A6D"/><circle cx="0" cy="0" r="4.5" fill="#FFD166"/></g>` }[cfg.accessory] || '';
+      return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block"><rect width="200" height="200" fill="${bg.fill}"/><circle cx="164" cy="38" r="24" fill="${bg.accent}" opacity="0.5"/><circle cx="34" cy="166" r="30" fill="${bg.accent}" opacity="0.4"/>${hb}${out}<rect x="86" y="132" width="28" height="26" rx="10" fill="${skin.shadow}"/><circle cx="56" cy="102" r="10" fill="${skin.fill}"/><circle cx="144" cy="102" r="10" fill="${skin.fill}"/><rect x="57" y="52" width="86" height="92" rx="41" fill="${skin.fill}"/><ellipse cx="72" cy="112" rx="8.5" ry="4.5" fill="${skin.blush}" opacity="0.4"/><ellipse cx="128" cy="112" rx="8.5" ry="4.5" fill="${skin.blush}" opacity="0.4"/>${ey}${mo}${hf}${acc}</svg>`;
+    }
+    function renderStickerHTML(av, sid, compact = false) {
+      const st = STICKERS.find(s => s.id === sid) || STICKERS[0];
+      return `<div class="inline-flex flex-col items-center gap-1 p-1.5 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="${compact ? 'w-14 h-14' : 'w-20 h-20'} relative rounded-xl overflow-hidden">${renderAvatarSVG({...av,eyes:st.eyes,mouth:st.mouth})}<span class="absolute top-0.5 right-0.5 text-sm bg-white/90 rounded-full w-6 h-6 flex items-center justify-center shadow">${st.emoji}</span></div><span class="px-2 py-0.5 rounded-full text-xs font-bold text-white" style="background:${st.bg}">${st.text}</span></div>`;
+    }
+    const randomAvatar = () => { const p = a => a[Math.floor(Math.random()*a.length)].id; return {bg:p(PALETTES.bg),skin:p(PALETTES.skin),hairStyle:p(PALETTES.hairStyle),hairColor:p(PALETTES.hairColor),eyes:p(PALETTES.eyes),mouth:p(PALETTES.mouth),outfit:p(PALETTES.outfit),accessory:p(PALETTES.accessory)}; };
+
+    function seedDB() {
+      return {
+        currentUserId: null,
+        users: [
+          { id: 1, username:'mind_humanities',email:'mind@rammate.demo',password:'rammate1234',nickname:'มายด์',faculty:'คณะมนุษยศาสตร์',campus:'หัวหมาก',year_label:'รหัส 67',intent:'all',bio:'เอกอิ๊งหัวหมาก ชอบอ่านหนังสือคาเฟ่หลังราม หาเพื่อนกินหมาล่า ☕✨',interests:['คาเฟ่หน้าม.','หมาล่า','ดูหนัง','ติวสอบ'],social_handle:'IG: @mind.ru67',role:'user',verified:true,banned:false,isPeer:true,avatar:{bg:'blush',skin:'ivory',hairStyle:'long',hairColor:'chestnut',eyes:'sparkle',mouth:'smile',outfit:'cardigan',accessory:'ribbon'} },
+          { id: 2, username:'non_law',email:'non@rammate.demo',password:'rammate1234',nickname:'นนท์',faculty:'คณะนิติศาสตร์',campus:'หัวหมาก',year_label:'รหัส 66',intent:'friend',bio:'เด็กนิติ ตึก KLB เย็นๆ ชอบไปวิ่ง กกท. หาเพื่อนติวกฎหมาย!',interests:['วิ่งกกท.','ติวสอบ'],social_handle:'IG: @non.lawru',role:'user',verified:true,banned:false,isPeer:true,avatar:{bg:'sky',skin:'warm',hairStyle:'curtain',hairColor:'black',eyes:'almond',mouth:'smirk',outfit:'ru_uniform',accessory:'glasses'} },
+          { id: 3, username:'fern_masscomm',email:'fern@rammate.demo',password:'rammate1234',nickname:'เฟิร์น',faculty:'คณะสื่อสารมวลชน',campus:'หัวหมาก',year_label:'รหัส 67',intent:'dating',bio:'ชอบถ่ายรูปฟิล์ม เดินตลาดนัด กกท. อยากเจอคนใจดีใน Blind Chat 📷',interests:['ถ่ายรูปฟิล์ม','ตลาดนัดกกท.','แมว'],social_handle:'IG: @fernfilm.ru',role:'user',verified:true,banned:false,isPeer:true,avatar:{bg:'peach',skin:'porcelain',hairStyle:'bob',hairColor:'caramel',eyes:'wink',mouth:'cat',outfit:'street',accessory:'headphones'} },
+          { id: 4, username:'phum_eng',email:'phum@rammate.demo',password:'rammate1234',nickname:'ภูมิ',faculty:'คณะวิศวกรรมศาสตร์',campus:'หัวหมาก',year_label:'รหัส 66',intent:'dating',bio:'วิศวะคอม ม.ราม สายเขียนโค้ด+เล่นเกมดึกๆ ชวนกินชาบูได้',interests:['เล่นเกม','ชาบู','บอร์ดเกม'],social_handle:'IG: @phum.devru',role:'user',verified:false,banned:false,isPeer:true,avatar:{bg:'navy',skin:'honey',hairStyle:'wolf',hairColor:'navy',eyes:'chill',mouth:'grin',outfit:'workshop',accessory:'headphones'} },
+          { id: 5, username:'praew_bba',email:'praew@rammate.demo',password:'rammate1234',nickname:'แพรว',faculty:'คณะบริหารธุรกิจ',campus:'บางนา',year_label:'รหัส 68',intent:'friend',bio:'เด็กปี 1 ราม 2 บางนา หาเพื่อนเดินหาของกินตลาดนัมเบอร์วัน 🧋',interests:['ราม2บางนา','ติวสอบ','ดูหนัง'],social_handle:'IG: @praew.bangna',role:'user',verified:true,banned:false,isPeer:true,avatar:{bg:'mint',skin:'ivory',hairStyle:'ponytail',hairColor:'espresso',eyes:'happy',mouth:'laugh',outfit:'hoodie',accessory:'none'} },
+          { id: 7, username:'demo_ram',email:'demo@rammate.app',password:'rammate1234',nickname:'ต้นกล้า',faculty:'คณะรัฐศาสตร์',campus:'หัวหมาก',year_label:'รหัส 67',intent:'all',bio:'เด็กสิงห์ทอง ม.ราม หัวหมาก คุยง่าย สบายๆ ชวนเล่น Blind Chat ได้ตลอด!',interests:['คาเฟ่หน้าม.','ดูหนัง','วิ่งกกท.','ติวสอบ'],social_handle:'IG: @tonkla.ru',role:'user',verified:true,banned:false,isPeer:false,avatar:{bg:'cream',skin:'warm',hairStyle:'fringe',hairColor:'espresso',eyes:'round',mouth:'smile',outfit:'ru_uniform',accessory:'glasses'} },
+          { id: 99, username:'admin',email:'admin@rammate.app',password:'adminram1234',nickname:'แอดมิน RamMate',faculty:'คณะรัฐศาสตร์',campus:'หัวหมาก',year_label:'Admin',intent:'all',bio:'ผู้ดูแลระบบคอมมูนิตี้ ม.ราม 🛡️',interests:['ดูแลระบบ','กิจกรรมม.ราม'],social_handle:'LINE OA: @rammate.ru',role:'admin',verified:true,banned:false,isPeer:false,avatar:{bg:'navy',skin:'warm',hairStyle:'short',hairColor:'black',eyes:'almond',mouth:'smile',outfit:'ru_uniform',accessory:'glasses'} }
+        ],
+        rooms: [
+          { id: 101, type:'direct',userId:7,partnerId:1,isRevealed:true,myRevealed:true,partnerRevealed:true, messages:[{id:1,senderId:1,type:'text',text:'หวัดดีค่าา ลองกดแท็บ 🎭 สุ่มแชท Blind หรือสลับไปบัญชีแอดมินเพื่อดูศูนย์ควบคุมได้นะ 💛',time:'19:45'}] },
+          { id: 102, type:'direct',userId:99,partnerId:1,isRevealed:true,myRevealed:true,partnerRevealed:true, messages:[{id:1,senderId:1,type:'text',text:'สวัสดีแอดมิน! มีรายงานตัวอย่างเข้าคิวให้แอดมินลองกดจัดการในแท็บ 🛡️ ระบบแอดมิน แล้วนะ',time:'19:50'}] }
+        ],
+        posts: [
+          { id:201,userId:1,category:'หัวหมาก',isAnon:false,time:'18 นาทีที่แล้ว',content:'เย็นนี้มีใครไปเดินตลาดนัด กกท. หรือกินหมาล่าหน้าม.รามไหมคะ? 🍜✨',likes:[2,3],comments:[{userId:3,text:'ไปด้วยยย! เลิกคลาส 5 โมงพอดี'}] },
+          { id:202,userId:5,category:'บางนา',isAnon:false,time:'45 นาทีที่แล้ว',content:'เด็กปี 1 ราม 2 บางนา มารายงานตัวหน่อยค่าา หาเพื่อนเดินตลาดนัมเบอร์วัน 🧋💛',likes:[1],comments:[] },
+          { id:203,userId:3,category:'หาเพื่อน/หาคู่',isAnon:true,time:'2 ชม. ที่แล้ว',content:'เพิ่งลองสุ่มแชท Blind Chat สนุกมากก (แอดมินสามารถดูเจ้าของโพสต์จริงได้ในหน้าจัดการโพสต์) 🎭',likes:[1,4],comments:[] }
+        ],
+        reports: [
+          { id:301,reporterId:1,targetUserId:4,reason:'สแปม / รบกวน (ตัวอย่างสำหรับแอดมิน)',details:'ตัวอย่างรายการแจ้งรายงาน เพื่อให้แอดมินลองกดแบนหรือยกฟ้องได้ทันที',status:'open',time:'10 นาทีที่แล้ว',note:'' }
+        ],
+        announcements: [
+          { id:401,title:'ยินดีต้อนรับสู่ RamMate v2.0!',message:'รองรับ 5,000++ นศ. ม.ราม พร้อม Blind Chat และศูนย์ควบคุมแอดมินแล้ว',active:true,time:'วันนี้' }
+        ],
+        logs: [
+          { id:501,action:'SYSTEM_BOOT',info:'เปิดใช้งานโครงสร้าง 5,000++ Users (PostgreSQL + Redis Ready)',by:'แอดมิน RamMate',time:'วันนี้' }
+        ]
+      };
+    }
+
+    let db;
+    try { db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedDB(); } catch { db = seedDB(); }
+    const saveDB = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {} };
+
+    const ui = { view:'chat',roomFilter:'all',activeRoomId:null,blindMode:'all',blindCampus:'all',blindTimer:null,postCat:'ทั้งหมด',regAvatar:randomAvatar(),studioAvatar:null,studioPart:'outfit',profInterests:[],adminTab:'overview',reportTargetId:null };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const nowTime = () => new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    const me = () => db.users.find(u => u.id === db.currentUserId) || null;
+    const byId = id => db.users.find(u => u.id === id);
+
+    function toast(msg, tone = 'default') {
+      const el = document.createElement('div');
+      const bg = tone === 'success' ? 'bg-[var(--success)] text-white' : tone === 'error' ? 'bg-[var(--error)] text-white' : 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      el.className = `${bg} px-4 py-2.5 rounded-xl shadow-md text-xs font-semibold max-w-xs anim-in pointer-events-auto`;
+      el.textContent = msg;
+      $('toast-box').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function addLog(action, info) {
+      db.logs.unshift({ id: Date.now(), action, info, by: me()?.nickname || 'Admin', time: nowTime() });
+    }
+
+    function renderAnnouncementBanner() {
+      const active = db.announcements.find(a => a.active);
+      if (!active) { $('ann-banner').classList.add('hidden'); return; }
+      $('ann-banner-title').textContent = active.title;
+      $('ann-banner-msg').textContent = active.message;
+      $('ann-banner').classList.remove('hidden');
+    }
+
+    function init() {
+      const facOpts = RU_FACULTIES.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+      $('reg-faculty').innerHTML = facOpts; $('pf-faculty').innerHTML = facOpts;
+      $('auth-avatar-strip').innerHTML = db.users.slice(0,5).map(u => `<div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border-2 border-[var(--card)]">${renderAvatarSVG(u.avatar)}</div>`).join('');
+      $('reg-avatar-preview').innerHTML = renderAvatarSVG(ui.regAvatar);
+      $('ice-list').innerHTML = RU_ICEBREAKERS.map(q => `<button type="button" data-ice="${esc(q)}" class="ice-pick px-3 py-1.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs">${esc(q)}</button>`).join('');
+      wireEvents();
+      if (me()) enterApp(); else showAuth();
+    }
+
+    function showAuth() { $('app-shell').classList.add('hidden'); $('auth-screen').classList.remove('hidden'); }
+
+    function enterApp(initialView) {
+      const u = me();
+      ui.studioAvatar = { ...u.avatar };
+      ui.profInterests = [...(u.interests || [])];
+      $('auth-screen').classList.add('hidden');
+      $('app-shell').classList.remove('hidden');
+      const isAdm = u.role === 'admin';
+      $('nav-admin').classList.toggle('hidden', !isAdm);
+      $('mobile-admin-btn').classList.toggle('hidden', !isAdm);
+      syncChrome();
+      renderAnnouncementBanner();
+      const myRooms = getMyRooms();
+      if (myRooms.length && !ui.activeRoomId) openRoom(myRooms[0].id, false);
+      switchView(initialView || (isAdm ? 'admin' : 'chat'));
+    }
+
+    function syncChrome() {
+      const u = me(); if (!u) return;
+      const svg = renderAvatarSVG(u.avatar);
+      $('rail-avatar').innerHTML = svg;
+      $('rail-nick').textContent = u.nickname;
+      $('rail-sub').textContent = `${u.role === 'admin' ? '🛡️ Admin' : u.campus} • ${u.year_label}`;
+      $('blind-my-av').innerHTML = svg; $('composer-av').innerHTML = svg; $('chat-empty-av').innerHTML = svg;
+      $('sticker-grid').innerHTML = STICKERS.map(st => `<button type="button" data-stid="${st.id}" class="st-pick shrink-0">${renderStickerHTML(u.avatar,st.id,true)}</button>`).join('');
+      const openRep = db.reports.filter(r => r.status === 'open').length;
+      if (openRep > 0) { $('badge-reports').textContent = openRep; $('badge-reports').classList.remove('hidden'); } else $('badge-reports').classList.add('hidden');
+    }
+
+    function switchView(name) {
+      ui.view = name;
+      document.querySelectorAll('.app-view').forEach(v => v.classList.toggle('hidden', v.id !== `view-${name}`));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const act = b.dataset.view === name;
+        b.className = `nav-btn ${b.id === 'nav-admin' && me()?.role !== 'admin' ? 'hidden ' : ''}flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-left transition ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => b.className = `mnav-btn flex flex-col items-center justify-center gap-0.5 text-base ${b.dataset.view === name ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}`);
+      if (name === 'chat') renderRoomList();
+      if (name === 'discover') renderDiscover();
+      if (name === 'community') renderCommunity();
+      if (name === 'avatar') renderAvatarStudio();
+      if (name === 'profile') renderProfile();
+      if (name === 'admin') renderAdmin();
+    }
+
+    // ---------------- CHAT ----------------
+    const getMyRooms = () => db.rooms.filter(r => r.userId === me().id);
+    function renderRoomList() {
+      const rooms = getMyRooms().filter(r => ui.roomFilter === 'all' ? true : r.type === ui.roomFilter);
+      $('room-list').innerHTML = rooms.length ? rooms.map(r => {
+        const p = byId(r.partnerId), locked = r.type === 'blind' && !r.isRevealed;
+        const last = r.messages[r.messages.length - 1];
+        const prev = last ? (last.type === 'sticker' ? 'ส่งสติกเกอร์อวตาร์ ✨' : last.text) : 'เริ่มคุยกันเลย';
+        return `<button type="button" data-rid="${r.id}" class="room-btn w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left border ${r.id === ui.activeRoomId ? 'bg-[var(--secondary)] border-[var(--border)]' : 'border-transparent hover:bg-[var(--secondary)]/60'}">
+          <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-[var(--border)]">${renderAvatarSVG(p.avatar)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between gap-1"><span class="text-sm font-bold truncate">${esc(locked ? r.partnerCodename : p.nickname)}</span><span class="text-xs text-[var(--muted-foreground)]">${esc(last?.time || '')}</span></div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${locked ? '🎭 ' : ''}${esc(prev)}</div>
+          </div></button>`;
+      }).join('') : `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">ยังไม่มีห้องแชท กด 🎭 สุ่มแชท ได้เลย!</div>`;
+    }
+    function openRoom(rid, mobileFocus = true) {
+      const r = getMyRooms().find(x => x.id === rid); if (!r) return;
+      ui.activeRoomId = rid;
+      $('chat-empty').classList.add('hidden'); $('chat-active').classList.remove('hidden');
+      if (mobileFocus && window.innerWidth < 768) { $('chat-list-col').classList.add('hidden'); $('chat-thread-col').classList.remove('hidden'); $('chat-thread-col').classList.add('flex'); }
+      renderRoomList(); renderThread();
+    }
+    function renderThread() {
+      const r = getMyRooms().find(x => x.id === ui.activeRoomId); if (!r) return;
+      const u = me(), p = byId(r.partnerId), locked = r.type === 'blind' && !r.isRevealed;
+      $('thread-avatar').innerHTML = renderAvatarSVG(p.avatar);
+      $('thread-name').textContent = (locked ? r.partnerCodename : p.nickname) + (!locked && p.verified ? ' ✓' : '');
+      if (locked) {
+        $('thread-badge').textContent = '🎭 Blind'; $('thread-badge').className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--warning)]/20 text-[var(--warning)]';
+        $('thread-sub').textContent = `วิทยาเขต${p.campus} • โค้ดเนมคุณ: ${r.myCodename}`;
+        $('btn-reveal').classList.remove('hidden'); $('btn-view-partner').classList.add('hidden'); $('blind-banner').classList.remove('hidden');
+        $('btn-reveal').disabled = Boolean(r.myRevealed); $('btn-reveal').textContent = r.myRevealed ? '⏳ รออีกฝ่าย...' : '🔓 ขอเปิดโปรไฟล์';
+        $('blind-banner-tags').innerHTML = (p.interests||[]).slice(0,3).map(t => `<span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">#${esc(t)}</span>`).join('');
+      } else {
+        $('blind-banner').classList.add('hidden'); $('btn-reveal').classList.add('hidden'); $('btn-view-partner').classList.remove('hidden');
+        $('thread-badge').className = r.type === 'blind' ? 'px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--success)]/15 text-[var(--success)]' : 'hidden';
+        if (r.type === 'blind') $('thread-badge').textContent = '🔓 ปลดล็อกแล้ว';
+        $('thread-sub').textContent = `${p.faculty} • ${p.campus}`;
+      }
+      const feed = $('msg-feed');
+      feed.innerHTML = r.messages.map(m => {
+        if (m.type === 'system') return `<div class="mx-auto text-center text-xs px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] max-w-md">${esc(m.text)}</div>`;
+        const mine = m.senderId === u.id, av = mine ? u.avatar : p.avatar;
+        const body = m.type === 'sticker' ? renderStickerHTML(av,m.text,false) : `<div class="px-3.5 py-2 rounded-2xl text-sm ${mine ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)]'}">${esc(m.text)}</div>`;
+        return `<div class="flex items-end gap-2 max-w-[82%] ${mine ? 'ml-auto flex-row-reverse' : ''}">${!mine ? `<div class="w-8 h-8 rounded-lg overflow-hidden shrink-0">${renderAvatarSVG(av)}</div>` : ''}<div class="flex flex-col ${mine ? 'items-end' : 'items-start'} gap-0.5">${body}<span class="text-xs text-[var(--muted-foreground)]">${esc(m.time)}</span></div></div>`;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+    function sendMsg(text, type = 'text') {
+      const r = getMyRooms().find(x => x.id === ui.activeRoomId); if (!r || !text.trim()) return;
+      r.messages.push({ id:Date.now(),senderId:me().id,type,text:text.trim(),time:nowTime() });
+      saveDB(db); renderRoomList(); renderThread();
+      const p = byId(r.partnerId);
+      if (p?.isPeer) {
+        setTimeout(() => { if (ui.activeRoomId === r.id) $('typing-row').classList.remove('hidden'); }, 350);
+        setTimeout(() => {
+          $('typing-row').classList.add('hidden');
+          const locked = r.type === 'blind' && !r.isRevealed;
+          const reply = type === 'sticker' ? 'สติกเกอร์อวตาร์น่ารักมากก 555 ✨' : locked ? 'คุยสนุกดีจัง กดปุ่ม "🔓 ขอเปิดโปรไฟล์" ข้างบนมาได้เลยนะ เดี๋ยวเรากดตกลงให้ 🎭' : 'ยินดีที่ได้คุยกันนะ ไว้เจอกันที่ม.หรือนัดอ่านหนังสือกัน! ✨';
+          r.messages.push({ id:Date.now()+1,senderId:p.id,type:'text',text:reply,time:nowTime() });
+          saveDB(db); renderRoomList(); if (ui.activeRoomId === r.id) renderThread();
+        }, 1100);
+      }
+    }
+
+    // ---------------- ADMIN DASHBOARD ----------------
+    function renderAdmin() {
+      syncChrome();
+      const openReports = db.reports.filter(r => r.status === 'open').length;
+      const bannedCnt = db.users.filter(u => u.banned).length;
+      const verCnt = db.users.filter(u => u.verified).length;
+      const msgCnt = db.rooms.reduce((s, r) => s + r.messages.length, 0);
+
+      // Show realistic 5,000++ scale baseline + live delta from preview actions
+      const kpis = [
+        { l:'สมาชิกทั้งหมด', v:(5120 + db.users.length).toLocaleString(), s:`ยืนยันตัวตน ✓ ${verCnt + 3240}` },
+        { l:'ออนไลน์ขณะนี้', v:'486', s:'WebSockets ปกติ (18ms)' },
+        { l:'คิว Blind Chat', v:'34', s:'จับคู่เฉลี่ย 1.8 วิ' },
+        { l:'ข้อความวันนี้', v:(18420 + msgCnt).toLocaleString(), s:'PostgreSQL Pool 12%' },
+        { l:'โพสต์คอมมู', v:(890 + db.posts.length).toLocaleString(), s:'หัวหมาก & บางนา' },
+        { l:'แจ้งรายงานค้าง', v:String(openReports), s:`แบนแล้ว ${bannedCnt} บัญชี` }
+      ];
+      $('adm-kpis').innerHTML = kpis.map(k => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5"><div class="text-xs text-[var(--muted-foreground)] font-semibold">${k.l}</div><div class="text-xl font-extrabold mt-1">${k.v}</div><div class="text-xs text-[var(--muted-foreground)] mt-0.5">${k.s}</div></div>`).join('');
+
+      const bars = [{n:'หัวหมาก (ราม 1)',pct:68,c:'3,486'},{n:'บางนา (ราม 2)',pct:24,c:'1,230'},{n:'ภูมิภาค / ออนไลน์',pct:8,c:'411'}];
+      $('adm-bars').innerHTML = bars.map(b => `<div class="space-y-1"><div class="flex justify-between"><span>${b.n}</span><strong>${b.c} คน (${b.pct}%)</strong></div><div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full bg-[var(--primary)]" style="width:${b.pct}%"></div></div></div>`).join('');
+
+      // Users list
+      const q = ($('adm-user-q').value || '').toLowerCase();
+      const uList = db.users.filter(u => !q || `${u.nickname} ${u.username} ${u.faculty}`.toLowerCase().includes(q));
+      $('adm-users-list').innerHTML = uList.map(u => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl overflow-hidden border border-[var(--border)] shrink-0">${renderAvatarSVG(u.avatar)}</div>
+            <div>
+              <div class="text-sm font-bold">${esc(u.nickname)} ${u.verified ? '<span class="text-[var(--primary)]">✓</span>' : ''} ${u.role === 'admin' ? '<span class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--warning)]/20 text-[var(--warning)]">Admin</span>' : ''} ${u.banned ? '<span class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--error)]/15 text-[var(--error)]">ถูกแบน</span>' : ''}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">@${esc(u.username)} • ${esc(u.faculty)} • ${esc(u.campus)}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-averify="${u.id}" class="adm-verify px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold">${u.verified ? 'ถอดป้าย ✓' : 'ให้ป้าย ✓'}</button>
+            ${u.id !== me().id ? `<button data-aban="${u.id}" class="adm-ban px-2.5 py-1 rounded-lg text-xs font-semibold ${u.banned ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--error)]/15 text-[var(--error)]'}">${u.banned ? 'ปลดแบน' : 'แบนผู้ใช้'}</button>` : ''}
+          </div>
+        </div>`).join('');
+
+      // Reports list
+      $('adm-reports-list').innerHTML = db.reports.map(r => {
+        const rep = byId(r.reporterId), tgt = byId(r.targetUserId);
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-sm">#${r.id} • ${esc(r.reason)}</strong>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.status === 'open' ? 'bg-[var(--error)]/15 text-[var(--error)]' : 'bg-[var(--success)]/15 text-[var(--success)]'}">${r.status}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">ผู้แจ้ง: ${esc(rep?.nickname || '-')} → เป้าหมาย: <strong>${esc(tgt?.nickname || '-')}</strong> (@${esc(tgt?.username || '-')}) • ${esc(r.time)}</div>
+          ${r.details ? `<div class="text-xs">${esc(r.details)}</div>` : ''}
+          ${r.status === 'open' ? `<div class="flex flex-wrap gap-2 pt-1">
+            <button data-ract="ban" data-rid="${r.id}" class="adm-rep-btn px-3 py-1 rounded-lg bg-[var(--error)] text-white text-xs font-semibold">🚫 แบนผู้ใช้ทันที</button>
+            <button data-ract="resolve" data-rid="${r.id}" class="adm-rep-btn px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">✓ ปิดเคส</button>
+            <button data-ract="dismiss" data-rid="${r.id}" class="adm-rep-btn px-3 py-1 rounded-lg bg-[var(--secondary)] text-xs font-semibold">ยกฟ้อง</button>
+          </div>` : `<div class="text-xs text-[var(--muted-foreground)]">บันทึกแอดมิน: ${esc(r.note)}</div>`}
+        </div>`;
+      }).join('');
+
+      // Posts moderation (reveals real author of anonymous posts!)
+      $('adm-posts-list').innerHTML = db.posts.map(p => {
+        const a = byId(p.userId);
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-bold">[${esc(p.category)}] ${p.isAnon ? '<span class="px-1.5 py-0.5 rounded bg-[var(--warning)]/20 text-[var(--warning)]">ไม่ระบุตัวตน</span>' : ''} เจ้าของจริง: ${esc(a?.nickname)} (@${esc(a?.username)})</div>
+            <div class="text-sm">${esc(p.content)}</div>
+          </div>
+          <button data-adelp="${p.id}" class="adm-delp px-2.5 py-1 rounded-lg bg-[var(--error)]/15 text-[var(--error)] text-xs font-semibold shrink-0">ลบโพสต์</button>
+        </div>`;
+      }).join('');
+
+      // Announcements
+      $('adm-ann-list').innerHTML = db.announcements.map(a => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div><div class="text-sm font-bold">📣 ${esc(a.title)}</div><div class="text-xs text-[var(--muted-foreground)]">${esc(a.message)}</div></div>
+          ${a.active ? `<button data-aoff="${a.id}" class="adm-aoff px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-xs font-semibold shrink-0">ปิดประกาศ</button>` : '<span class="text-xs text-[var(--muted-foreground)]">ปิดแล้ว</span>'}
+        </div>`).join('');
+
+      // Logs
+      $('adm-logs-list').innerHTML = db.logs.map(l => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap justify-between gap-2 text-xs"><div><span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-bold mr-2">${esc(l.action)}</span><strong>${esc(l.info)}</strong></div><span class="text-[var(--muted-foreground)]">โดย ${esc(l.by)} • ${esc(l.time)}</span></div>`).join('');
+    }
+
+    // ---------------- DISCOVER / COMMUNITY / STUDIO / PROFILE ----------------
+    function renderDiscover() {
+      const intent = $('disc-intent').value, campus = $('disc-campus').value, u = me();
+      const list = db.users.filter(x => x.id !== u.id && !x.banned && x.role !== 'admin' && (intent === 'all' || x.intent === intent || x.intent === 'all') && (campus === 'all' || x.campus === campus));
+      $('discover-grid').innerHTML = list.map(p => `<article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl overflow-hidden shrink-0">${renderAvatarSVG(p.avatar)}</div><div><div class="text-sm font-bold">${esc(p.nickname)} ${p.verified ? '<span class="text-[var(--primary)]">✓</span>' : ''}</div><div class="text-xs text-[var(--muted-foreground)]">${esc(p.faculty)} • ${esc(p.campus)}</div></div></div>
+        <p class="text-xs text-[var(--muted-foreground)] flex-1">${esc(p.bio)}</p>
+        <div class="grid grid-cols-2 gap-2"><button data-wave="${p.id}" data-wm="friend" class="wave-btn py-1.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold">👋 หาเพื่อน</button><button data-wave="${p.id}" data-wm="dating" class="wave-btn py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">💛 ส่งหัวใจ</button></div>
+      </article>`).join('');
+    }
+    function renderCommunity() {
+      const cats = ['ทั้งหมด','หัวหมาก','บางนา','หาเพื่อนติว','หาเพื่อน/หาคู่','รีวิววิชา','ทั่วไป'];
+      $('cat-pills').innerHTML = cats.map(c => `<button type="button" data-pcat="${c}" class="pcat-btn px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${ui.postCat === c ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]'}">${c}</button>`).join('');
+      const u = me();
+      $('post-feed').innerHTML = db.posts.filter(p => ui.postCat === 'ทั้งหมด' || p.category === ui.postCat).map(p => {
+        const a = byId(p.userId), liked = p.likes.includes(u.id);
+        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+          <div class="flex justify-between items-center"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl overflow-hidden">${renderAvatarSVG(a.avatar)}</div><div><div class="text-sm font-bold">${p.isAnon ? 'นักศึกษา ม.ราม (ไม่ระบุตัวตน)' : esc(a.nickname) + (a.verified ? ' ✓' : '')}</div><div class="text-xs text-[var(--muted-foreground)]">${esc(a.campus)} • ${esc(p.time)}</div></div></div><span class="px-2 py-0.5 rounded-full text-xs bg-[var(--secondary)]">${esc(p.category)}</span></div>
+          <p class="text-sm">${esc(p.content)}</p>
+          <div class="flex items-center gap-3 pt-2 border-t border-[var(--border)] text-xs"><button data-like="${p.id}" class="like-btn px-2.5 py-1 rounded-full bg-[var(--secondary)] font-semibold">${liked ? '❤️' : '🤍'} ${p.likes.length}</button><span class="text-[var(--muted-foreground)]">💬 ${p.comments.length}</span></div>
+        </article>`;
+      }).join('');
+    }
+    function renderAvatarStudio() {
+      const u = me(); if (!ui.studioAvatar) ui.studioAvatar = { ...u.avatar };
+      $('st-live-av').innerHTML = renderAvatarSVG(ui.studioAvatar); $('st-name').textContent = u.nickname; $('st-sub').textContent = `${u.faculty} • ${u.campus}`;
+      $('st-stickers').innerHTML = STICKERS.map(st => renderStickerHTML(ui.studioAvatar,st.id,true)).join('');
+      $('st-tabs').innerHTML = STUDIO_PARTS.map(pt => `<button type="button" data-part="${pt.key}" class="st-tab px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${ui.studioPart === pt.key ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}">${pt.label}</button>`).join('');
+      const isSw = ['bg','skin','hairColor'].includes(ui.studioPart);
+      $('st-options').innerHTML = (PALETTES[ui.studioPart]||[]).map(it => `<button type="button" data-spart="${ui.studioPart}" data-sval="${it.id}" class="st-opt flex flex-col items-center gap-1 p-2 rounded-xl border-2 text-xs font-semibold ${ui.studioAvatar[ui.studioPart] === it.id ? 'border-[var(--primary)] bg-[var(--primary)]/10' : 'border-[var(--border)]'}">${isSw ? `<span class="w-8 h-8 rounded-full" style="background:${it.fill}"></span>` : `<div class="w-12 h-12 rounded-xl overflow-hidden">${renderAvatarSVG({...ui.studioAvatar,[ui.studioPart]:it.id})}</div>`}<span>${esc(it.label)}</span></button>`).join('');
+    }
+    function renderProfile() {
+      const u = me(); ui.profInterests = [...(u.interests||[])];
+      $('prof-av').innerHTML = renderAvatarSVG(u.avatar); $('prof-disp-nick').textContent = u.nickname + (u.verified ? ' ✓' : ''); $('prof-disp-meta').textContent = `${u.faculty} • ${u.campus} • @${u.username}`;
+      $('pf-nick').value = u.nickname; $('pf-faculty').value = u.faculty; $('pf-campus').value = u.campus; $('pf-social').value = u.social_handle || ''; $('pf-bio').value = u.bio || '';
+      $('pf-tags').innerHTML = PRESET_INTERESTS.map(t => `<button type="button" data-ptag="${t}" class="ptag-btn px-2.5 py-1 rounded-full text-xs font-semibold border ${ui.profInterests.includes(t) ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--border)]'}">#${t}</button>`).join('');
+    }
+
+    function wireEvents() {
+      $('tab-login').onclick = () => { $('login-form').classList.remove('hidden'); $('register-form').classList.add('hidden'); };
+      $('tab-register').onclick = () => { $('register-form').classList.remove('hidden'); $('login-form').classList.add('hidden'); };
+      $('btn-reg-random').onclick = () => { ui.regAvatar = randomAvatar(); $('reg-avatar-preview').innerHTML = renderAvatarSVG(ui.regAvatar); };
+      $('btn-demo-login').onclick = () => { db.currentUserId = 7; saveDB(); toast('เข้าสู่ระบบฝั่งนักศึกษาแล้ว 🎓','success'); enterApp('chat'); };
+      $('btn-demo-admin').onclick = () => { db.currentUserId = 99; saveDB(); toast('เข้าสู่ระบบแอดมินแล้ว 🛡️','success'); enterApp('admin'); };
+      $('login-form').onsubmit = e => {
+        e.preventDefault();
+        const id = $('login-id').value.trim().toLowerCase(), pw = $('login-pw').value;
+        const f = db.users.find(u => (u.username === id || u.email === id) && u.password === pw);
+        if (!f) { $('login-err').textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'; $('login-err').classList.remove('hidden'); return; }
+        if (f.banned) { $('login-err').textContent = 'บัญชีนี้ถูกแบนโดยแอดมิน!'; $('login-err').classList.remove('hidden'); return; }
+        db.currentUserId = f.id; saveDB(); enterApp(f.role === 'admin' ? 'admin' : 'chat');
+      };
+      $('register-form').onsubmit = e => {
+        e.preventDefault();
+        const newU = { id:Date.now(),username:$('reg-user').value.trim().toLowerCase(),email:$('reg-email').value.trim(),password:$('reg-pw').value,nickname:$('reg-nick').value.trim(),faculty:$('reg-faculty').value,campus:$('reg-campus').value,year_label:'รหัส 67',intent:'all',bio:'เด็ก ม.ราม ยินดีที่ได้รู้จัก!',interests:['คาเฟ่หน้าม.'],social_handle:'',role:'user',verified:false,banned:false,isPeer:false,avatar:{...ui.regAvatar} };
+        db.users.push(newU); db.currentUserId = newU.id; saveDB(); enterApp('chat');
+      };
+      const logout = () => { db.currentUserId = null; ui.activeRoomId = null; saveDB(); showAuth(); };
+      $('btn-logout').onclick = logout; $('mobile-logout').onclick = logout;
+      document.querySelectorAll('.nav-btn, .mnav-btn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+      $('mobile-admin-btn').onclick = () => switchView('admin');
+      $('rail-user-btn').onclick = () => switchView('profile');
+      $('btn-quick-blind').onclick = () => switchView('blind'); $('mobile-quick-blind').onclick = () => switchView('blind');
+      $('btn-empty-blind').onclick = () => switchView('blind'); $('btn-empty-discover').onclick = () => switchView('discover');
+      $('btn-prof-avatar').onclick = () => switchView('avatar');
+      $('btn-close-ann').onclick = () => $('ann-banner').classList.add('hidden');
+
+      document.querySelectorAll('.rfilter-btn').forEach(b => b.onclick = () => { ui.roomFilter = b.dataset.rfilter; renderRoomList(); });
+      $('room-list').onclick = e => { const b = e.target.closest('.room-btn'); if (b) openRoom(Number(b.dataset.rid), true); };
+      $('btn-back-rooms').onclick = () => { $('chat-thread-col').classList.add('hidden'); $('chat-list-col').classList.remove('hidden'); };
+      $('chat-form').onsubmit = e => { e.preventDefault(); const v = $('chat-input').value; if (!v.trim()) return; $('chat-input').value = ''; $('sticker-drawer').classList.add('hidden'); $('ice-drawer').classList.add('hidden'); sendMsg(v,'text'); };
+      $('btn-stickers').onclick = () => { $('ice-drawer').classList.add('hidden'); $('sticker-drawer').classList.toggle('hidden'); };
+      $('btn-close-stickers').onclick = () => $('sticker-drawer').classList.add('hidden');
+      $('sticker-grid').onclick = e => { const b = e.target.closest('.st-pick'); if (!b) return; $('sticker-drawer').classList.add('hidden'); sendMsg(b.dataset.stid,'sticker'); };
+      $('btn-ice').onclick = () => { $('sticker-drawer').classList.add('hidden'); $('ice-drawer').classList.toggle('hidden'); };
+      $('btn-close-ice').onclick = () => $('ice-drawer').classList.add('hidden');
+      $('ice-list').onclick = e => { const b = e.target.closest('.ice-pick'); if (!b) return; $('ice-drawer').classList.add('hidden'); sendMsg(b.dataset.ice,'text'); };
+
+      $('btn-reveal').onclick = () => {
+        const r = getMyRooms().find(x => x.id === ui.activeRoomId); if (!r || r.isRevealed) return;
+        const p = byId(r.partnerId); r.myRevealed = true; renderThread(); toast('ส่งคำขอเปิดโปรไฟล์แล้ว 🔓');
+        setTimeout(() => { r.isRevealed = true; r.partnerRevealed = true; r.messages.push({id:Date.now(),senderId:p.id,type:'system',text:`ปลดล็อกโปรไฟล์แล้ว! ยินดีที่ได้รู้จัก ${p.nickname} (${p.faculty}) 🎉`,time:nowTime()}); saveDB(); renderRoomList(); renderThread(); toast(`ปลดล็อกโปรไฟล์ ${p.nickname} สำเร็จ! 🎉`,'success'); }, 1000);
+      };
+      $('btn-view-partner').onclick = () => {
+        const r = getMyRooms().find(x => x.id === ui.activeRoomId); if (!r) return;
+        const p = byId(r.partnerId);
+        $('modal-content').innerHTML = `<div class="text-center space-y-2 flex flex-col items-center"><div class="w-24 h-24 rounded-3xl overflow-hidden">${renderAvatarSVG(p.avatar)}</div><h2 class="text-lg font-bold">${esc(p.nickname)} ${p.verified ? '✓' : ''}</h2><p class="text-xs text-[var(--muted-foreground)]">${esc(p.faculty)} • ${esc(p.campus)}</p><p class="text-sm">${esc(p.bio)}</p>${p.social_handle ? `<div class="px-3 py-1 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] text-xs font-bold">${esc(p.social_handle)}</div>` : ''}</div>`;
+        $('partner-modal').classList.remove('hidden');
+      };
+      $('btn-close-modal').onclick = () => $('partner-modal').classList.add('hidden');
+
+      $('btn-report-partner').onclick = () => {
+        const r = getMyRooms().find(x => x.id === ui.activeRoomId); if (!r) return;
+        ui.reportTargetId = r.partnerId; $('report-modal').classList.remove('hidden');
+      };
+      $('btn-close-rep').onclick = () => $('report-modal').classList.add('hidden');
+      $('report-form').onsubmit = e => {
+        e.preventDefault();
+        db.reports.unshift({ id:Date.now()%10000,reporterId:me().id,targetUserId:ui.reportTargetId,reason:$('rep-reason').value,details:$('rep-details').value,status:'open',time:nowTime(),note:'' });
+        $('rep-details').value = ''; $('report-modal').classList.add('hidden'); saveDB(); syncChrome();
+        toast('ส่งรายงานเข้าคิวแอดมินเรียบร้อย 🛡️','success');
+      };
+
+      $('btn-start-blind').onclick = () => {
+        $('blind-searching').classList.remove('hidden'); $('btn-start-blind').classList.add('hidden');
+        ui.blindTimer = setTimeout(() => {
+          $('blind-searching').classList.add('hidden'); $('btn-start-blind').classList.remove('hidden');
+          const peers = db.users.filter(x => x.isPeer && !x.banned), p = peers[Math.floor(Math.random()*peers.length)];
+          const code = () => `${CODENAMES[Math.floor(Math.random()*CODENAMES.length)]} #${Math.floor(100+Math.random()*899)}`;
+          const nr = { id:Date.now(),type:'blind',userId:me().id,partnerId:p.id,myCodename:code(),partnerCodename:code(),isRevealed:false,myRevealed:false,partnerRevealed:false,messages:[{id:1,senderId:p.id,type:'text',text:'เฮลโหลล! ได้สุ่มจับคู่กันแล้ว คุยกันก่อนค่อยกดปลดล็อกโปรไฟล์นะ 😊',time:nowTime()}] };
+          db.rooms.unshift(nr); saveDB(); toast(`จับคู่สำเร็จ! พบกับ ${nr.partnerCodename} 🎭`,'success'); switchView('chat'); openRoom(nr.id, true);
+        }, 1200);
+      };
+      $('btn-cancel-blind').onclick = () => { clearTimeout(ui.blindTimer); $('blind-searching').classList.add('hidden'); $('btn-start-blind').classList.remove('hidden'); };
+
+      $('disc-intent').onchange = renderDiscover; $('disc-campus').onchange = renderDiscover;
+      $('discover-grid').onclick = e => {
+        const b = e.target.closest('.wave-btn'); if (!b) return;
+        const pid = Number(b.dataset.wave), p = byId(pid);
+        let r = getMyRooms().find(x => x.type === 'direct' && x.partnerId === pid);
+        if (!r) { r = { id:Date.now(),type:'direct',userId:me().id,partnerId:pid,isRevealed:true,myRevealed:true,partnerRevealed:true,messages:[] }; db.rooms.unshift(r); }
+        saveDB(); switchView('chat'); openRoom(r.id, true); sendMsg(`สวัสดีคุณ ${p.nickname}! ยินดีที่ได้รู้จักนะ 👋`,'text');
+      };
+
+      $('post-form').onsubmit = e => { e.preventDefault(); const t = $('post-text').value.trim(); if (!t) return; db.posts.unshift({id:Date.now(),userId:me().id,category:$('post-cat').value,isAnon:$('post-anon').checked,time:'เมื่อสักครู่',content:t,likes:[],comments:[]}); $('post-text').value=''; saveDB(); renderCommunity(); toast('โพสต์แล้ว!','success'); };
+      $('cat-pills').onclick = e => { const b = e.target.closest('.pcat-btn'); if (b) { ui.postCat = b.dataset.pcat; renderCommunity(); } };
+      $('post-feed').onclick = e => { const b = e.target.closest('.like-btn'); if (!b) return; const p = db.posts.find(x => x.id === Number(b.dataset.like)), uid = me().id; p.likes = p.likes.includes(uid) ? p.likes.filter(x => x !== uid) : [...p.likes, uid]; saveDB(); renderCommunity(); };
+
+      $('st-tabs').onclick = e => { const b = e.target.closest('.st-tab'); if (b) { ui.studioPart = b.dataset.part; renderAvatarStudio(); } };
+      $('st-options').onclick = e => { const b = e.target.closest('.st-opt'); if (b) { ui.studioAvatar[b.dataset.spart] = b.dataset.sval; renderAvatarStudio(); } };
+      $('btn-st-random').onclick = () => { ui.studioAvatar = randomAvatar(); renderAvatarStudio(); };
+      $('btn-st-save').onclick = () => { me().avatar = {...ui.studioAvatar}; saveDB(); syncChrome(); toast('บันทึกอวตาร์เรียบร้อย ✨','success'); };
+
+      $('pf-tags').onclick = e => { const b = e.target.closest('.ptag-btn'); if (!b) return; const t = b.dataset.ptag; ui.profInterests = ui.profInterests.includes(t) ? ui.profInterests.filter(x => x !== t) : [...ui.profInterests, t]; renderProfile(); };
+      $('profile-form').onsubmit = e => { e.preventDefault(); const u = me(); u.nickname=$('pf-nick').value.trim()||u.nickname; u.faculty=$('pf-faculty').value; u.campus=$('pf-campus').value; u.social_handle=$('pf-social').value.trim(); u.bio=$('pf-bio').value.trim(); u.interests=[...ui.profInterests]; saveDB(); syncChrome(); renderProfile(); toast('บันทึกโปรไฟล์แล้ว!','success'); };
+
+      // Admin Dashboard events
+      $('adm-subtabs').onclick = e => {
+        const b = e.target.closest('.atab-btn'); if (!b) return;
+        ui.adminTab = b.dataset.atab;
+        document.querySelectorAll('.atab-btn').forEach(x => x.className = `atab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${x === b ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]'}`);
+        document.querySelectorAll('.adm-panel').forEach(p => p.classList.toggle('hidden', p.id !== `adm-panel-${ui.adminTab}`));
+        renderAdmin();
+      };
+      $('adm-user-q').oninput = renderAdmin;
+      $('adm-users-list').onclick = e => {
+        const vb = e.target.closest('.adm-verify');
+        if (vb) { const u = byId(Number(vb.dataset.averify)); u.verified = !u.verified; addLog(u.verified ? 'VERIFY_STUDENT' : 'UNVERIFY', `@${u.username}`); saveDB(); renderAdmin(); toast('อัปเดตป้ายยืนยันตัวตนแล้ว','success'); return; }
+        const bb = e.target.closest('.adm-ban');
+        if (bb) { const u = byId(Number(bb.dataset.aban)); u.banned = !u.banned; addLog(u.banned ? 'BAN_USER' : 'UNBAN_USER', `@${u.username}`); saveDB(); renderAdmin(); toast(u.banned ? `แบน @${u.username} แล้ว` : `ปลดแบน @${u.username} แล้ว`,'success'); }
+      };
+      $('adm-reports-list').onclick = e => {
+        const b = e.target.closest('.adm-rep-btn'); if (!b) return;
+        const r = db.reports.find(x => x.id === Number(b.dataset.rid)), act = b.dataset.ract;
+        if (act === 'ban' && r.targetUserId) { const u = byId(r.targetUserId); if (u) u.banned = true; }
+        r.status = act === 'dismiss' ? 'dismissed' : 'resolved'; r.note = act;
+        addLog(`REPORT_${act.toUpperCase()}`, `Report #${r.id}`); saveDB(); renderAdmin(); toast('จัดการรายงานเรียบร้อย','success');
+      };
+      $('adm-posts-list').onclick = e => {
+        const b = e.target.closest('.adm-delp'); if (!b) return;
+        db.posts = db.posts.filter(p => p.id !== Number(b.dataset.adelp));
+        addLog('DELETE_POST', `Post #${b.dataset.adelp}`); saveDB(); renderAdmin(); toast('ลบโพสต์เรียบร้อย','success');
+      };
+      $('adm-ann-form').onsubmit = e => {
+        e.preventDefault();
+        db.announcements.forEach(a => a.active = false);
+        db.announcements.unshift({ id:Date.now(),title:$('adm-ann-title').value.trim(),message:$('adm-ann-msg').value.trim(),active:true,time:nowTime() });
+        addLog('BROADCAST_ANNOUNCEMENT', $('adm-ann-title').value.trim());
+        $('adm-ann-title').value = ''; $('adm-ann-msg').value = '';
+        saveDB(); renderAnnouncementBanner(); renderAdmin(); toast('ส่งประกาศสดขึ้นหน้าจอทุกคนแล้ว 📣','success');
+      };
+      $('adm-ann-list').onclick = e => {
+        const b = e.target.closest('.adm-aoff'); if (!b) return;
+        const a = db.announcements.find(x => x.id === Number(b.dataset.aoff)); if (a) a.active = false;
+        addLog('DISABLE_ANNOUNCEMENT', `Ann #${a?.id}`); saveDB(); renderAnnouncementBanner(); renderAdmin(); toast('ปิดประกาศแล้ว');
+      };
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
