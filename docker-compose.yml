@@ -1,0 +1,52 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      COOKIE_SECURE: "false" # Set to "true" behind HTTPS / Cloudflare / Nginx
+      SESSION_SECRET: ${SESSION_SECRET:-rammate-change-this-secret-in-production-2026}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@rammate.app}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-adminram1234}
+      DATABASE_URL: postgres://rammate:rammate_secret@postgres:5432/rammate
+      PG_POOL_MAX: 30
+      PG_SSL: "false"
+      REDIS_URL: redis://redis:6379
+      ENABLE_DEMO_PEERS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rammate
+      POSTGRES_PASSWORD: rammate_secret
+      POSTGRES_DB: rammate
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rammate -d rammate"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:

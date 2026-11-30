@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: rammate-web
+    runtime: node
+    plan: standard
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_EMAIL
+        value: admin@rammate.app
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: ENABLE_DEMO_PEERS
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rammate-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: rammate-redis
+          property: connectionString
+
+  - type: redis
+    name: rammate-redis
+    plan: starter
+    ipAllowList: []
+
+databases:
+  - name: rammate-db
+    plan: basic-1gb
+    databaseName: rammate
+    user: rammate

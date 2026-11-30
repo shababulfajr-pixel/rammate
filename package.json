@@ -1,0 +1,25 @@
+{
+  "name": "rammate",
+  "version": "2.0.0",
+  "description": "RamMate — Production-ready Full-stack App for 5,000++ Ramkhamhaeng University Students (Chat, Blind Chat, Avatar Studio, Community, Admin System)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "loadtest": "node scripts/loadtest.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.8.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "ioredis": "^5.4.2",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}

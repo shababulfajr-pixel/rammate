@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RamMate — แชท หาเพื่อน หาคู่ &amp; คอมมูนักศึกษา ม.รามคำแหง</title>
+  <meta name="description" content="พื้นที่คอมมูนิตี้ หาเพื่อน หาคู่ แต่งอวตาร์ และสุ่มแชทไม่เปิดหน้า (Blind Chat) สำหรับนักศึกษามหาวิทยาลัยรามคำแหง หัวหมาก & บางนา" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="auth-screen hidden" aria-label="เข้าสู่ระบบและสมัครสมาชิก">
+    <div class="auth-layout">
+      <div class="auth-showcase">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <span>RM</span>
+          </div>
+          <div>
+            <div class="brand-name">RamMate</div>
+            <div class="brand-sub">Ramkhamhaeng Student Community</div>
+          </div>
+        </div>
+
+        <h1 class="auth-headline">
+          คุยก่อน เปิดหน้าทีหลัง<br />
+          หาเพื่อน หาคู่ และคอมมูเด็ก ม.ราม
+        </h1>
+        <p class="auth-lead">
+          สร้างอวตาร์แทนตัวตน สุ่มแชทแบบไม่เปิดหน้า (Blind Chat) คุยจนถูกคอแล้วค่อยกดปลดล็อกโปรไฟล์พร้อมกัน พร้อมบอร์ดคอมมูหัวหมาก–บางนาครบในที่เดียว
+        </p>
+
+        <div class="auth-preview-strip" id="auth-avatar-strip" aria-hidden="true"></div>
+
+        <ul class="auth-highlights">
+          <li>
+            <strong>สุ่มแชทไม่เปิดหน้า (Blind Chat)</strong>
+            <span>โชว์แค่อวตาร์กับโค้ดเนม กดขอเปิดโปรไฟล์เมื่อพร้อมทั้งสองฝ่าย</span>
+          </li>
+          <li>
+            <strong>แต่งอวตาร์ &amp; สติกเกอร์ส่วนตัว</strong>
+            <span>เลือกชุด นศ. ม.ราม เสื้อช็อป ฮู้ดดี้ ส่งเป็นสติกเกอร์อวตาร์ในแชทได้</span>
+          </li>
+          <li>
+            <strong>เข้าใช้งานง่าย ไม่บังคับเมลมหาลัย</strong>
+            <span>สมัครด้วยชื่อผู้ใช้หรืออีเมลทั่วไป ใช้เวลาไม่ถึง 15 วินาที</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-login" class="auth-tab active" role="tab" aria-selected="true">เข้าสู่ระบบ</button>
+          <button type="button" id="tab-register" class="auth-tab" role="tab" aria-selected="false">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="form-field">
+            <label for="login-identifier">ชื่อผู้ใช้ หรือ อีเมล</label>
+            <input id="login-identifier" name="identifier" type="text" placeholder="เช่น demo_ram หรืออีเมลของคุณ" autocomplete="username" required />
+          </div>
+          <div class="form-field">
+            <label for="login-password">รหัสผ่าน</label>
+            <input id="login-password" name="password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+
+          <div class="auth-divider"><span>หรือทดลองใช้งานทันที</span></div>
+          <button type="button" id="btn-demo-login" class="btn btn-gold btn-block">
+            เข้าใช้งานด้วยบัญชีทดลอง นศ. (ต้นกล้า • รัฐศาสตร์ หัวหมาก)
+          </button>
+          <button type="button" id="btn-demo-admin" class="btn btn-secondary btn-block">
+            🛡️ เข้าสู่ระบบแอดมิน (Admin Dashboard)
+          </button>
+          <p class="auth-hint">
+            นศ.: <code>demo_ram</code> / <code>rammate1234</code> • แอดมิน: <code>admin</code> / <code>adminram1234</code>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="register-avatar-row">
+            <div id="register-avatar-preview" class="register-avatar-box"></div>
+            <div>
+              <div class="register-avatar-title">อวตาร์เริ่มต้นของคุณ</div>
+              <p class="register-avatar-desc">สุ่มลุคก่อนได้เลย แล้วค่อยไปแต่งละเอียดต่อในสตูดิโอ</p>
+              <button type="button" id="btn-register-random-avatar" class="btn btn-secondary btn-sm">สุ่มอวตาร์ใหม่</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="reg-nickname">ชื่อเล่น</label>
+              <input id="reg-nickname" name="nickname" type="text" placeholder="เช่น บีม, มายด์" required />
+            </div>
+            <div class="form-field">
+              <label for="reg-username">ชื่อผู้ใช้ (อังกฤษ)</label>
+              <input id="reg-username" name="username" type="text" placeholder="เช่น beam_ru67" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="reg-email">อีเมล</label>
+              <input id="reg-email" name="email" type="email" placeholder="you@email.com" required />
+            </div>
+            <div class="form-field">
+              <label for="reg-password">รหัสผ่าน</label>
+              <input id="reg-password" name="password" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="reg-faculty">คณะ</label>
+              <select id="reg-faculty" name="faculty"></select>
+            </div>
+            <div class="form-field">
+              <label for="reg-campus">วิทยาเขต</label>
+              <select id="reg-campus" name="campus">
+                <option value="หัวหมาก">หัวหมาก (ราม 1)</option>
+                <option value="บางนา">บางนา (ราม 2)</option>
+                <option value="ภูมิภาค/ออนไลน์">ภูมิภาค / ออนไลน์</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="reg-year">รหัส/ชั้นปี</label>
+              <select id="reg-year" name="year_label">
+                <option value="รหัส 68">รหัส 68 (ปี 1)</option>
+                <option value="รหัส 67" selected>รหัส 67 (ปี 2)</option>
+                <option value="รหัส 66">รหัส 66 (ปี 3)</option>
+                <option value="รหัส 65">รหัส 65 (ปี 4)</option>
+                <option value="ป.โท / อื่นๆ">ป.โท / อื่นๆ</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="reg-intent">เป้าหมายในแอป</label>
+              <select id="reg-intent" name="intent">
+                <option value="all">ได้หมด (เพื่อน / คุย / คอมมู)</option>
+                <option value="friend">หาเพื่อน / เพื่อนกินข้าว</option>
+                <option value="dating">หาคนคุย / หาคู่</option>
+                <option value="study">หาเพื่อนติวสอบ / แลกชีท</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="register-error" class="form-error hidden"></div>
+          <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block">สร้างบัญชีและเริ่มแชท</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="เมนูหลัก">
+      <div class="rail-brand">
+        <div class="brand-mark small"><span>RM</span></div>
+        <div class="rail-brand-text">
+          <div class="brand-name">RamMate</div>
+          <div class="online-status">
+            <span class="status-dot"></span>
+            <span id="online-count-label">กำลังเชื่อมต่อ...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="rail-nav">
+        <button type="button" class="nav-item active" data-view="chat" id="nav-chat">
+          <span class="nav-icon" aria-hidden="true">💬</span>
+          <span class="nav-label">แชททั้งหมด</span>
+          <span class="nav-badge hidden" id="nav-chat-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="blind" id="nav-blind">
+          <span class="nav-icon" aria-hidden="true">🎭</span>
+          <span class="nav-label">สุ่มแชท Blind</span>
+        </button>
+        <button type="button" class="nav-item" data-view="discover" id="nav-discover">
+          <span class="nav-icon" aria-hidden="true">✨</span>
+          <span class="nav-label">หาเพื่อน / หาคู่</span>
+        </button>
+        <button type="button" class="nav-item" data-view="community" id="nav-community">
+          <span class="nav-icon" aria-hidden="true">🏛️</span>
+          <span class="nav-label">คอมมู ม.ราม</span>
+        </button>
+        <button type="button" class="nav-item" data-view="avatar" id="nav-avatar">
+          <span class="nav-icon" aria-hidden="true">🎨</span>
+          <span class="nav-label">แต่งอวตาร์</span>
+        </button>
+        <button type="button" class="nav-item" data-view="profile" id="nav-profile">
+          <span class="nav-icon" aria-hidden="true">👤</span>
+          <span class="nav-label">โปรไฟล์ฉัน</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="admin" id="nav-admin">
+          <span class="nav-icon" aria-hidden="true">🛡️</span>
+          <span class="nav-label">ระบบแอดมิน</span>
+          <span class="nav-badge hidden" id="nav-report-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button type="button" class="rail-user-card" id="rail-user-card" title="จัดการโปรไฟล์">
+          <div id="rail-user-avatar" class="avatar-slot sm"></div>
+          <div class="rail-user-meta">
+            <div id="rail-user-nick" class="rail-user-nick">-</div>
+            <div id="rail-user-sub" class="rail-user-sub">-</div>
+          </div>
+        </button>
+        <button type="button" id="btn-logout" class="btn-icon-ghost" title="ออกจากระบบ" aria-label="ออกจากระบบ">
+          ออก
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Views -->
+    <main class="main-stage">
+      <!-- Live Campus Announcement Banner -->
+      <div id="announcement-banner" class="announcement-banner hidden">
+        <div class="announcement-body">
+          <span class="announcement-pill">📣 ประกาศ</span>
+          <strong id="announcement-title"></strong>
+          <span id="announcement-message"></span>
+        </div>
+        <button type="button" id="btn-dismiss-announcement" class="btn-icon-ghost" aria-label="ซ่อนประกาศ">✕</button>
+      </div>
+
+      <!-- 1. CHAT VIEW (Chat-First Workspace) -->
+      <section id="view-chat" class="stage-view active" aria-label="ห้องแชท">
+        <div class="chat-workspace">
+          <!-- Room List -->
+          <div class="chat-sidebar" id="chat-sidebar">
+            <header class="pane-header">
+              <div>
+                <h1 class="pane-title">ข้อความ</h1>
+                <p class="pane-sub">แชทส่วนตัว &amp; ห้องสุ่ม Blind Chat</p>
+              </div>
+              <button type="button" id="btn-quick-blind" class="btn btn-gold btn-sm">
+                🎭 สุ่มแชท
+              </button>
+            </header>
+
+            <div class="chat-filter-pills">
+              <button type="button" class="filter-pill active" data-room-filter="all">ทั้งหมด</button>
+              <button type="button" class="filter-pill" data-room-filter="blind">Blind Chat</button>
+              <button type="button" class="filter-pill" data-room-filter="direct">แชทปกติ</button>
+            </div>
+
+            <div id="room-list" class="room-list"></div>
+          </div>
+
+          <!-- Active Chat Thread -->
+          <div class="chat-thread-pane" id="chat-thread-pane">
+            <div id="chat-empty-state" class="chat-empty-state">
+              <div class="empty-illustration" id="chat-empty-avatar"></div>
+              <h2>พร้อมเริ่มบทสนทนาใหม่แล้วหรือยัง?</h2>
+              <p>เลือกห้องแชททางซ้าย หรือเริ่มสุ่มแชทแบบไม่เปิดหน้า (Blind Chat) เพื่อทำความรู้จักเพื่อนใหม่ ม.ราม ผ่านอวตาร์ก่อนได้เลย</p>
+              <div class="empty-actions">
+                <button type="button" id="btn-empty-start-blind" class="btn btn-primary">🎭 เริ่มสุ่มแชท Blind Chat</button>
+                <button type="button" id="btn-empty-discover" class="btn btn-secondary">✨ ดูเพื่อนในมหาลัย</button>
+              </div>
+            </div>
+
+            <div id="chat-active-panel" class="chat-active-panel hidden">
+              <!-- Thread Header -->
+              <header class="thread-header">
+                <div class="thread-header-left">
+                  <button type="button" id="btn-mobile-back-rooms" class="btn-icon-ghost mobile-only" aria-label="กลับรายการแชท">←</button>
+                  <div id="thread-avatar" class="avatar-slot md"></div>
+                  <div class="thread-meta">
+                    <div class="thread-name-row">
+                      <h2 id="thread-name">-</h2>
+                      <span id="thread-mode-tag" class="mode-tag hidden"></span>
+                    </div>
+                    <div id="thread-subtitle" class="thread-subtitle">-</div>
+                  </div>
+                </div>
+                <div class="thread-header-actions">
+                  <button type="button" id="btn-reveal-profile" class="btn btn-gold btn-sm hidden">
+                    🔓 ขอเปิดโปรไฟล์
+                  </button>
+                  <button type="button" id="btn-view-partner-profile" class="btn btn-secondary btn-sm hidden">
+                    ดูโปรไฟล์
+                  </button>
+                  <button type="button" id="btn-report-partner" class="btn-icon-ghost" title="แจ้งรายงานผู้ใช้">
+                    🚩
+                  </button>
+                  <button type="button" id="btn-block-partner" class="btn-icon-ghost danger" title="บล็อกผู้ใช้นี้">
+                    บล็อก
+                  </button>
+                  <button type="button" id="btn-end-blind" class="btn-icon-ghost danger hidden" title="จบการสุ่มแชทนี้">
+                    จบแชท
+                  </button>
+                </div>
+              </header>
+
+              <!-- Blind Chat Privacy Banner -->
+              <div id="blind-status-banner" class="blind-status-banner hidden">
+                <div class="blind-banner-text">
+                  <strong id="blind-banner-title">โหมดไม่เปิดหน้า (Blind Chat)</strong>
+                  <span id="blind-banner-desc">ซ่อนชื่อจริง คณะ และคอนแทคอยู่ — กดขอเปิดโปรไฟล์เมื่อพร้อมทั้งคู่</span>
+                </div>
+                <div id="blind-banner-interests" class="blind-banner-tags"></div>
+              </div>
+
+              <!-- Messages Feed -->
+              <div id="message-feed" class="message-feed"></div>
+
+              <!-- Typing Indicator -->
+              <div id="typing-indicator" class="typing-indicator hidden">
+                <span class="typing-dots"><i></i><i></i><i></i></span>
+                <span id="typing-text">กำลังพิมพ์...</span>
+              </div>
+
+              <!-- Icebreakers & Avatar Sticker Drawer -->
+              <div id="sticker-drawer" class="composer-drawer hidden">
+                <div class="drawer-header">
+                  <span>สติกเกอร์อวตาร์ของคุณ (อัปเดตตามชุดที่แต่ง!)</span>
+                  <button type="button" id="btn-close-stickers" class="btn-text">ปิด</button>
+                </div>
+                <div id="sticker-grid" class="sticker-grid"></div>
+              </div>
+
+              <div id="icebreaker-drawer" class="composer-drawer hidden">
+                <div class="drawer-header">
+                  <span>คำถามละลายพฤติกรรม เด็ก ม.ราม</span>
+                  <button type="button" id="btn-close-icebreakers" class="btn-text">ปิด</button>
+                </div>
+                <div id="icebreaker-list" class="icebreaker-list"></div>
+              </div>
+
+              <!-- Composer -->
+              <form id="chat-composer" class="chat-composer">
+                <button type="button" id="btn-toggle-stickers" class="composer-tool" title="ส่งสติกเกอร์อวตาร์">😊</button>
+                <button type="button" id="btn-toggle-icebreakers" class="composer-tool" title="คำถามชวนคุย">💡</button>
+                <input id="chat-input" type="text" placeholder="พิมพ์ข้อความคุยกันเลย..." autocomplete="off" />
+                <button type="submit" id="btn-send-msg" class="btn btn-primary btn-send">ส่ง</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BLIND CHAT MATCHMAKING VIEW -->
+      <section id="view-blind" class="stage-view" aria-label="สุ่มแชทไม่เปิดหน้า">
+        <div class="centered-page">
+          <header class="page-hero compact">
+            <h1>สุ่มแชทไม่เปิดหน้า (Blind Chat)</h1>
+            <p>คุยผ่านอวตาร์และโค้ดเนมก่อน ไม่ตัดสินจากหน้าตาหรือคณะ หากคุยถูกคอค่อยกด “ขอเปิดโปรไฟล์” เพื่อปลดล็อกพร้อมกันสองฝ่าย</p>
+          </header>
+
+          <div class="blind-lobby-card">
+            <div class="blind-stage-visual">
+              <div class="blind-avatar-pair">
+                <div class="blind-avatar-ring">
+                  <div id="blind-my-avatar" class="avatar-slot lg"></div>
+                  <span class="ring-caption">อวตาร์ของคุณ</span>
+                </div>
+                <div class="blind-connector" id="blind-connector">
+                  <span class="connector-icon">🎭</span>
+                </div>
+                <div class="blind-avatar-ring mystery" id="blind-mystery-ring">
+                  <div class="mystery-silhouette">?</div>
+                  <span class="ring-caption">คู่สุ่ม ม.ราม</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="blind-controls">
+              <div class="control-group">
+                <label>เลือกโหมดที่อยากคุย</label>
+                <div class="choice-pills" id="blind-mode-choices">
+                  <button type="button" class="choice-pill active" data-blind-mode="all">ได้หมด คุยชิลๆ</button>
+                  <button type="button" class="choice-pill" data-blind-mode="friend">หาเพื่อนใหม่</button>
+                  <button type="button" class="choice-pill" data-blind-mode="dating">หาคนคุย / หาคู่</button>
+                  <button type="button" class="choice-pill" data-blind-mode="study">หาเพื่อนติวสอบ</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label>เลือกวิทยาเขต</label>
+                <div class="choice-pills" id="blind-campus-choices">
+                  <button type="button" class="choice-pill active" data-blind-campus="all">ทุกวิทยาเขต</button>
+                  <button type="button" class="choice-pill" data-blind-campus="หัวหมาก">หัวหมาก (ราม 1)</button>
+                  <button type="button" class="choice-pill" data-blind-campus="บางนา">บางนา (ราม 2)</button>
+                </div>
+              </div>
+
+              <div id="blind-queue-panel" class="blind-queue-panel hidden">
+                <div class="spinner"></div>
+                <div>
+                  <strong>กำลังค้นหาคู่สุ่ม ม.ราม ที่ตรงใจ...</strong>
+                  <p>ระบบจับคู่กับผู้ใช้ออนไลน์จริงเป็นอันดับแรก และเปิดห้องทันทีที่เจอคู่</p>
+                </div>
+                <button type="button" id="btn-cancel-blind" class="btn btn-secondary btn-sm">ยกเลิก</button>
+              </div>
+
+              <button type="button" id="btn-start-blind-queue" class="btn btn-primary btn-lg btn-block">
+                🎭 เริ่มสุ่มแชทตอนนี้เลย
+              </button>
+              <p class="blind-footnote">
+                เคล็ดลับ: เปิดแอป 2 แท็บด้วยคนละบัญชีเพื่อลองสุ่มแชทจับคู่กันแบบเรียลไทม์ หรือกดสุ่มคนเดียวระบบจะจับคู่กับเพื่อน นศ. ม.ราม อัตโนมัติเมื่อคิวว่าง
+              </p>
+            </div>
+          </div>
+
+          <div class="blind-steps">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div>
+                <h3>ซ่อนข้อมูลจริง 100%</h3>
+                <p>ฝั่งเซิร์ฟเวอร์จะส่งเฉพาะอวตาร์ โค้ดเนม และความสนใจบางส่วนเท่านั้น</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <h3>คุยให้คลิกด้วยสติกเกอร์ &amp; คำถาม</h3>
+                <p>ใช้สติกเกอร์อวตาร์ส่วนตัวและคำถามเด็ก ม.ราม ช่วยเปิดบทสนทนาได้ง่ายขึ้น</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <h3>ปลดล็อกเมื่อยินยอมทั้งสองฝ่าย</h3>
+                <p>กด “ขอเปิดโปรไฟล์” เมื่อทั้งคู่ตกลง ระบบจะเผยชื่อ คณะ และ IG/LINE ให้ทันที</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DISCOVER (FRIENDS & DATING) VIEW -->
+      <section id="view-discover" class="stage-view" aria-label="หาเพื่อนและหาคู่">
+        <div class="page-container">
+          <header class="page-header-bar">
+            <div>
+              <h1>หาเพื่อน &amp; หาคู่ ม.ราม</h1>
+              <p>คัดกรองตามเป้าหมายและวิทยาเขต กดทักทายเพื่อเปิดห้องแชทได้ทันที</p>
+            </div>
+            <div class="discover-filters">
+              <select id="discover-intent-filter" aria-label="กรองตามเป้าหมาย">
+                <option value="all">ทุกเป้าหมาย</option>
+                <option value="friend">หาเพื่อน</option>
+                <option value="dating">หาคนคุย / หาคู่</option>
+                <option value="study">หาเพื่อนติวสอบ</option>
+              </select>
+              <select id="discover-campus-filter" aria-label="กรองตามวิทยาเขต">
+                <option value="all">ทุกวิทยาเขต</option>
+                <option value="หัวหมาก">หัวหมาก</option>
+                <option value="บางนา">บางนา</option>
+                <option value="ภูมิภาค/ออนไลน์">ภูมิภาค/ออนไลน์</option>
+              </select>
+              <input id="discover-search" type="search" placeholder="ค้นหาคณะ, ชื่อ, ความสนใจ..." />
+            </div>
+          </header>
+
+          <div id="discover-grid" class="discover-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. COMMUNITY VIEW -->
+      <section id="view-community" class="stage-view" aria-label="คอมมูนิตี้ ม.ราม">
+        <div class="page-container narrow">
+          <header class="page-header-bar">
+            <div>
+              <h1>คอมมูนักศึกษา ม.ราม</h1>
+              <p>ชวนกินข้าวหน้าม. หาตี้ติวสอบ รีวิววิชา หรือเม้าท์ชีวิตเด็กหัวหมาก–บางนา</p>
+            </div>
+          </header>
+
+          <!-- Composer Card -->
+          <form id="post-composer" class="composer-card">
+            <div class="composer-top">
+              <div id="composer-my-avatar" class="avatar-slot sm"></div>
+              <textarea id="post-content" rows="3" placeholder="แชร์เรื่องราว ชวนติว หรือหาเพื่อนกินข้าวหน้าม.รามได้เลย..."></textarea>
+            </div>
+            <div class="composer-bottom">
+              <div class="composer-options">
+                <select id="post-category" aria-label="หมวดหมู่โพสต์">
+                  <option value="ทั่วไป">ทั่วไป</option>
+                  <option value="หัวหมาก">หัวหมาก</option>
+                  <option value="บางนา">บางนา</option>
+                  <option value="หาเพื่อนติว">หาเพื่อนติว</option>
+                  <option value="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</option>
+                  <option value="รีวิววิชา">รีวิววิชา</option>
+                </select>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="post-anonymous" />
+                  <span>โพสต์แบบไม่ระบุตัวตน (โชว์แค่อวตาร์)</span>
+                </label>
+              </div>
+              <button type="submit" id="btn-submit-post" class="btn btn-primary btn-sm">โพสต์เลย</button>
+            </div>
+          </form>
+
+          <div class="category-bar" id="community-categories">
+            <button type="button" class="filter-pill active" data-cat="ทั้งหมด">ทั้งหมด</button>
+            <button type="button" class="filter-pill" data-cat="หัวหมาก">หัวหมาก</button>
+            <button type="button" class="filter-pill" data-cat="บางนา">บางนา</button>
+            <button type="button" class="filter-pill" data-cat="หาเพื่อนติว">หาเพื่อนติว</button>
+            <button type="button" class="filter-pill" data-cat="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</button>
+            <button type="button" class="filter-pill" data-cat="รีวิววิชา">รีวิววิชา</button>
+            <button type="button" class="filter-pill" data-cat="ทั่วไป">ทั่วไป</button>
+          </div>
+
+          <div id="community-feed" class="community-feed"></div>
+        </div>
+      </section>
+
+      <!-- 5. AVATAR STUDIO VIEW -->
+      <section id="view-avatar" class="stage-view" aria-label="สตูดิโอแต่งอวตาร์">
+        <div class="page-container">
+          <header class="page-header-bar">
+            <div>
+              <h1>สตูดิโอแต่งอวตาร์</h1>
+              <p>อวตาร์ของคุณจะแสดงใน Blind Chat โปรไฟล์ คอมมู และเปลี่ยนเป็นสติกเกอร์แชทอัตโนมัติ</p>
+            </div>
+            <div class="studio-header-actions">
+              <button type="button" id="btn-studio-random" class="btn btn-secondary">🎲 สุ่มลุค</button>
+              <button type="button" id="btn-studio-save" class="btn btn-primary">บันทึกอวตาร์</button>
+            </div>
+          </header>
+
+          <div class="studio-layout">
+            <div class="studio-preview-col">
+              <div class="studio-stage-card">
+                <div id="studio-live-avatar" class="studio-live-avatar"></div>
+                <div class="studio-preview-name" id="studio-preview-name">-</div>
+                <div class="studio-preview-sub" id="studio-preview-sub">-</div>
+              </div>
+
+              <div class="studio-stickers-preview">
+                <h3>ตัวอย่างสติกเกอร์แชทจากอวตาร์นี้</h3>
+                <div id="studio-sticker-samples" class="studio-sticker-samples"></div>
+              </div>
+            </div>
+
+            <div class="studio-controls-col">
+              <div class="studio-part-tabs" id="studio-part-tabs"></div>
+              <div id="studio-options-panel" class="studio-options-panel"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PROFILE MANAGEMENT VIEW -->
+      <section id="view-profile" class="stage-view" aria-label="จัดการโปรไฟล์">
+        <div class="page-container narrow">
+          <header class="page-header-bar">
+            <div>
+              <h1>จัดการโปรไฟล์</h1>
+              <p>ปรับแต่งข้อมูลคณะ วิทยาเขต เป้าหมาย และช่องทางติดต่อที่จะเปิดเผยหลังปลดล็อก Blind Chat</p>
+            </div>
+            <button type="button" id="btn-goto-avatar-from-profile" class="btn btn-secondary btn-sm">🎨 แต่งอวตาร์</button>
+          </header>
+
+          <form id="profile-form" class="profile-editor-card">
+            <div class="profile-summary-head">
+              <div id="profile-avatar-preview" class="avatar-slot lg"></div>
+              <div>
+                <h2 id="profile-display-nick">-</h2>
+                <p id="profile-display-meta">-</p>
+                <span class="account-handle" id="profile-display-handle">-</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="prof-nickname">ชื่อเล่น</label>
+                <input id="prof-nickname" type="text" required />
+              </div>
+              <div class="form-field">
+                <label for="prof-faculty">คณะ</label>
+                <select id="prof-faculty"></select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="prof-campus">วิทยาเขต</label>
+                <select id="prof-campus">
+                  <option value="หัวหมาก">หัวหมาก</option>
+                  <option value="บางนา">บางนา</option>
+                  <option value="ภูมิภาค/ออนไลน์">ภูมิภาค/ออนไลน์</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="prof-year">รหัส / ชั้นปี</label>
+                <select id="prof-year">
+                  <option value="รหัส 68">รหัส 68</option>
+                  <option value="รหัส 67">รหัส 67</option>
+                  <option value="รหัส 66">รหัส 66</option>
+                  <option value="รหัส 65">รหัส 65</option>
+                  <option value="ป.โท / อื่นๆ">ป.โท / อื่นๆ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="prof-intent">เป้าหมายใน RamMate</label>
+                <select id="prof-intent">
+                  <option value="all">ได้หมด (เพื่อน / คุย / คอมมู)</option>
+                  <option value="friend">หาเพื่อน / เพื่อนกินข้าว</option>
+                  <option value="dating">หาคนคุย / หาคู่</option>
+                  <option value="study">หาเพื่อนติวสอบ / แลกชีท</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="prof-social">IG / LINE (โชว์เฉพาะหลังปลดล็อกหรือแชทปกติ)</label>
+                <input id="prof-social" type="text" placeholder="เช่น IG: @yourname" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="prof-bio">แนะนำตัวสั้นๆ</label>
+              <textarea id="prof-bio" rows="3" maxlength="280" placeholder="บอกสไตล์การเรียน งานอดิเรก หรือร้านโปรดแถวม.ราม..."></textarea>
+            </div>
+
+            <div class="form-field">
+              <label>ความสนใจ / แท็ก (คลิกเพื่อเลือกหรือเพิ่มใหม่)</label>
+              <div id="prof-interests-tags" class="tag-selector"></div>
+              <div class="add-tag-row">
+                <input id="prof-custom-tag" type="text" placeholder="เพิ่มความสนใจอื่น เช่น ชมรมถ่ายภาพ" maxlength="24" />
+                <button type="button" id="btn-add-tag" class="btn btn-secondary btn-sm">เพิ่มแท็ก</button>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="prof-allow-blind" />
+              <div>
+                <strong>เปิดรับการสุ่มแชท Blind Chat</strong>
+                <span>อนุญาตให้ระบบจับคู่คุณในคิวสุ่มแชทแบบไม่เปิดหน้า</span>
+              </div>
+            </label>
+
+            <div class="profile-form-footer">
+              <button type="submit" id="btn-save-profile" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 7. ADMIN DASHBOARD VIEW (RBAC Protected) -->
+      <section id="view-admin" class="stage-view" aria-label="ระบบจัดการแอดมิน">
+        <div class="page-container">
+          <header class="page-header-bar">
+            <div>
+              <h1>🛡️ ศูนย์ควบคุมแอดมิน RamMate</h1>
+              <p>ติดตามสถานะเซิร์ฟเวอร์ จัดการสมาชิก 5,000++ คน ตรวจสอบรายงาน โพสต์ และส่งประกาศทั่ว ม.ราม</p>
+            </div>
+            <button type="button" id="btn-admin-refresh" class="btn btn-secondary btn-sm">🔄 รีเฟรชข้อมูล</button>
+          </header>
+
+          <div class="admin-subtabs" id="admin-subtabs">
+            <button type="button" class="filter-pill active" data-admin-tab="overview">ภาพรวมระบบ</button>
+            <button type="button" class="filter-pill" data-admin-tab="users">จัดการสมาชิก</button>
+            <button type="button" class="filter-pill" data-admin-tab="reports">แจ้งรายงาน</button>
+            <button type="button" class="filter-pill" data-admin-tab="posts">จัดการโพสต์</button>
+            <button type="button" class="filter-pill" data-admin-tab="announcements">ประกาศทั้งมหาลัย</button>
+            <button type="button" class="filter-pill" data-admin-tab="logs">ประวัติแอดมิน</button>
+          </div>
+
+          <!-- Overview Tab -->
+          <div id="admin-tab-overview" class="admin-panel">
+            <div id="admin-kpi-grid" class="admin-kpi-grid"></div>
+            <div class="admin-two-col">
+              <div class="admin-card">
+                <h3>สัดส่วนวิทยาเขต &amp; คณะยอดนิยม</h3>
+                <div id="admin-breakdowns" class="admin-breakdowns"></div>
+              </div>
+              <div class="admin-card">
+                <h3>สถานะโครงสร้างพื้นฐาน (5,000++ Ready)</h3>
+                <div id="admin-system-info" class="admin-system-info"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users Tab -->
+          <div id="admin-tab-users" class="admin-panel hidden">
+            <div class="admin-toolbar">
+              <input id="admin-user-search" type="search" placeholder="ค้นหาชื่อผู้ใช้, อีเมล, ชื่อเล่น, คณะ..." />
+              <select id="admin-user-filter" aria-label="กรองสถานะผู้ใช้">
+                <option value="all">สมาชิกทั้งหมด</option>
+                <option value="verified">ยืนยันตัวตนแล้ว (Verified)</option>
+                <option value="banned">ถูกระงับ (Banned)</option>
+                <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+              </select>
+            </div>
+            <div id="admin-user-table-wrap" class="admin-table-wrap"></div>
+            <div id="admin-user-pagination" class="admin-pagination"></div>
+          </div>
+
+          <!-- Reports Tab -->
+          <div id="admin-tab-reports" class="admin-panel hidden">
+            <div class="admin-toolbar">
+              <select id="admin-report-status" aria-label="สถานะรายงาน">
+                <option value="open">รอดำเนินการ (Open)</option>
+                <option value="resolved">จัดการแล้ว (Resolved)</option>
+                <option value="dismissed">ยกฟ้อง (Dismissed)</option>
+                <option value="all">ทั้งหมด</option>
+              </select>
+            </div>
+            <div id="admin-reports-list" class="admin-list"></div>
+          </div>
+
+          <!-- Posts Tab -->
+          <div id="admin-tab-posts" class="admin-panel hidden">
+            <p class="admin-note">หมายเหตุ: แอดมินสามารถเห็นเจ้าของโพสต์ที่แท้จริงแม้จะเป็นโพสต์แบบไม่ระบุตัวตน เพื่อป้องกันการกลั่นแกล้งหรือสแปม</p>
+            <div id="admin-posts-list" class="admin-list"></div>
+          </div>
+
+          <!-- Announcements Tab -->
+          <div id="admin-tab-announcements" class="admin-panel hidden">
+            <form id="admin-announcement-form" class="admin-card admin-ann-form">
+              <h3>📣 ส่งประกาศสด (Live Broadcast) ถึงผู้ใช้ทุกคนทันที</h3>
+              <div class="form-field">
+                <label for="ann-title">หัวข้อประกาศ</label>
+                <input id="ann-title" type="text" placeholder="เช่น กิจกรรม Blind Chat คืนนี้ 20:00 น.!" required />
+              </div>
+              <div class="form-field">
+                <label for="ann-message">รายละเอียด</label>
+                <textarea id="ann-message" rows="2" placeholder="ข้อความที่จะแสดงเป็นแถบประกาศด้านบนของแอปทุกคน..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">เผยแพร่ประกาศทันที</button>
+            </form>
+            <div id="admin-announcements-list" class="admin-list" style="margin-top:16px;"></div>
+          </div>
+
+          <!-- Audit Logs Tab -->
+          <div id="admin-tab-logs" class="admin-panel hidden">
+            <div id="admin-logs-list" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="เมนูมือถือ">
+      <button type="button" class="mnav-item active" data-view="chat"><span>💬</span><small>แชท</small></button>
+      <button type="button" class="mnav-item" data-view="blind"><span>🎭</span><small>สุ่มแชท</small></button>
+      <button type="button" class="mnav-item" data-view="discover"><span>✨</span><small>หาเพื่อน</small></button>
+      <button type="button" class="mnav-item" data-view="community"><span>🏛️</span><small>คอมมู</small></button>
+      <button type="button" class="mnav-item" data-view="avatar"><span>🎨</span><small>อวตาร์</small></button>
+      <button type="button" class="mnav-item" data-view="profile"><span>👤</span><small>โปรไฟล์</small></button>
+      <button type="button" class="mnav-item hidden" data-view="admin" id="mnav-admin"><span>🛡️</span><small>แอดมิน</small></button>
+    </nav>
+  </div>
+
+  <!-- PARTNER PROFILE MODAL -->
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-partner-name">
+    <div class="modal-card">
+      <button type="button" id="btn-close-modal" class="modal-close" aria-label="ปิด">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- REPORT SAFETY MODAL -->
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card">
+      <button type="button" id="btn-close-report" class="modal-close" aria-label="ปิด">✕</button>
+      <h2 id="report-modal-title" style="margin:0 0 6px;font-size:18px;">🚩 แจ้งรายงานพฤติกรรมไม่เหมาะสม</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--ink-secondary);">รายงานจะถูกส่งเข้าคิวแอดมินทันทีเพื่อตรวจสอบและดูแลความปลอดภัยในคอมมู</p>
+      <form id="report-form" class="auth-form">
+        <div class="form-field">
+          <label for="report-reason">หัวข้อปัญหา</label>
+          <select id="report-reason" required>
+            <option value="ใช้ถ้อยคำไม่สุภาพ / คุกคาม">ใช้ถ้อยคำไม่สุภาพ / คุกคาม</option>
+            <option value="สแปม / โฆษณา / ขายของ">สแปม / โฆษณา / ขายของ</option>
+            <option value="แอบอ้างตัวตน / หลอกลวง">แอบอ้างตัวตน / หลอกลวง</option>
+            <option value="เนื้อหาไม่เหมาะสม">เนื้อหาไม่เหมาะสม</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="report-details">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+          <textarea id="report-details" rows="3" placeholder="ระบุเหตุการณ์เพิ่มเติมเพื่อให้แอดมินตรวจสอบได้เร็วขึ้น..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">ส่งรายงานให้แอดมิน</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/avatar.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
