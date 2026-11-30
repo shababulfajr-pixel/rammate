@@ -130,14 +130,50 @@ async function initDatabase() {
 async function _initDatabaseImpl() {
   if (USE_POSTGRES) {
     const { Pool } = require('pg');
-    pgPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      max: Number(process.env.PG_POOL_MAX) || (process.env.VERCEL ? 5 : 30),
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
-      ssl: process.env.PG_SSL === 'false' ? false : process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
-    });
-    await pgPool.query('SELECT 1');
+    const connStr = process.env.DATABASE_URL;
+    let host = '';
+    try {
+      host = new URL(connStr).hostname || '';
+    } catch {}
+    // Render internal DB hostnames (e.g. dpg-xxx-a) have no dots and reject SSL; external hosts require SSL
+    const looksInternal =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'postgres' ||
+      !host.includes('.');
+    const initialSsl =
+      process.env.PG_SSL === 'false'
+        ? false
+        : process.env.PG_SSL === 'true'
+          ? { rejectUnauthorized: false }
+          : looksInternal
+            ? false
+            : { rejectUnauthorized: false };
+
+    const makePool = (sslOpt) =>
+      new Pool({
+        connectionString: connStr,
+        max: Number(process.env.PG_POOL_MAX) || (process.env.VERCEL ? 5 : 30),
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+        ssl: sslOpt,
+      });
+
+    pgPool = makePool(initialSsl);
+    try {
+      await pgPool.query('SELECT 1');
+    } catch (err) {
+      const msg = String(err.message || '');
+      if (msg.includes('SSL') || msg.includes('pg_hba.conf')) {
+        await pgPool.end().catch(() => {});
+        const fallbackSsl = initialSsl ? false : { rejectUnauthorized: false };
+        console.log(`[DB] Retrying PostgreSQL connection with ssl=${Boolean(fallbackSsl)}`);
+        pgPool = makePool(fallbackSsl);
+        await pgPool.query('SELECT 1');
+      } else {
+        throw err;
+      }
+    }
     console.log('[DB] Connected to PostgreSQL pool (production mode)');
   } else {
     const { DatabaseSync } = require('node:sqlite');
