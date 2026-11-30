@@ -2537,3 +2537,199 @@ body.in-app .main-stage {
   align-items: center;
   gap: 6px;
 }
+
+/* ---------------- Wide Locked 3-Zone Layout for Community, Profile & All Pages ---------------- */
+.page-container {
+  max-width: 1360px;
+  width: 100%;
+  padding: 0 28px 48px;
+}
+
+.page-container.narrow {
+  max-width: 1120px;
+}
+
+.centered-page {
+  max-width: 1040px;
+  width: 100%;
+  padding: 0 24px 48px;
+}
+
+/* Sticky top header across Discover, Avatar Studio, Admin, and Blind Chat */
+.page-container > .page-header-bar,
+.centered-page > .page-hero.compact {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  margin: 0 -28px 20px;
+  padding: 16px 28px;
+  box-shadow: var(--shadow-xs);
+}
+
+.centered-page > .page-hero.compact {
+  margin: 0 -24px 20px;
+  padding: 16px 24px;
+}
+
+/* True 3-Zone Locked Pages (Community & Profile) */
+.stage-view.locked-page.active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
+
+.locked-top-bar {
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 14px 28px 12px;
+  z-index: 15;
+  box-shadow: var(--shadow-xs);
+}
+
+.locked-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.locked-top-head h1 {
+  margin: 0 0 2px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.locked-top-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.locked-inner.wide {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.compact-cats {
+  margin: 10px 0 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.compact-cats::-webkit-scrollbar {
+  display: none;
+}
+.compact-cats .filter-pill {
+  flex-shrink: 0;
+}
+
+.locked-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 18px 28px 24px;
+}
+
+.locked-bottom-bar {
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 12px 28px;
+  z-index: 15;
+  box-shadow: 0 -4px 16px rgba(19, 34, 56, 0.04);
+}
+
+/* Docked wide Community Composer */
+.composer-card.docked {
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.composer-card.docked textarea {
+  min-height: 52px;
+  max-height: 120px;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+.composer-card.docked .composer-bottom {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Docked Profile Bottom Save Bar */
+.profile-bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bottom-hint {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* Wider, airier Profile form card */
+.profile-editor-card {
+  padding: 24px 28px;
+}
+.add-tag-row input {
+  max-width: 360px;
+}
+
+@media (max-width: 820px) {
+  .page-container,
+  .centered-page {
+    padding: 0 12px 28px;
+  }
+  .page-container > .page-header-bar,
+  .centered-page > .page-hero.compact {
+    margin: 0 -12px 14px;
+    padding: 12px 14px;
+  }
+  .locked-top-bar {
+    padding: 10px 14px;
+  }
+  .locked-top-head h1 {
+    font-size: 18px;
+  }
+  .locked-top-head p {
+    font-size: 12px;
+  }
+  .locked-scroll-body {
+    padding: 12px 12px 18px;
+  }
+  .locked-bottom-bar {
+    padding: 10px 12px;
+  }
+  .profile-editor-card {
+    padding: 16px;
+  }
+  .bottom-hint {
+    display: none;
+  }
+  .profile-bottom-actions .btn {
+    width: 100%;
+  }
+  /* Prevent Safari auto-zoom & screen shifting across EVERY form input on mobile/iPad */
+  .app-shell input[type="text"],
+  .app-shell input[type="email"],
+  .app-shell input[type="password"],
+  .app-shell input[type="search"],
+  .app-shell select,
+  .app-shell textarea {
+    font-size: 16px;
+  }
+}

@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=5" />
+  <link rel="stylesheet" href="/css/styles.css?v=6" />
 </head>
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
@@ -503,52 +503,60 @@
         </div>
       </section>
 
-      <!-- 4. COMMUNITY VIEW -->
-      <section id="view-community" class="stage-view" aria-label="คอมมูนิตี้ ม.ราม">
-        <div class="page-container narrow">
-          <header class="page-header-bar">
-            <div>
-              <h1>คอมมูนักศึกษา ม.ราม</h1>
-              <p>ชวนกินข้าวหน้าม. หาตี้ติวสอบ รีวิววิชา หรือเม้าท์ชีวิตเด็กหัวหมาก–บางนา</p>
-            </div>
-          </header>
-
-          <!-- Composer Card -->
-          <form id="post-composer" class="composer-card">
-            <div class="composer-top">
-              <div id="composer-my-avatar" class="avatar-slot sm"></div>
-              <textarea id="post-content" rows="3" placeholder="แชร์เรื่องราว ชวนติว หรือหาเพื่อนกินข้าวหน้าม.รามได้เลย..."></textarea>
-            </div>
-            <div class="composer-bottom">
-              <div class="composer-options">
-                <select id="post-category" aria-label="หมวดหมู่โพสต์">
-                  <option value="ทั่วไป">ทั่วไป</option>
-                  <option value="หัวหมาก">หัวหมาก</option>
-                  <option value="บางนา">บางนา</option>
-                  <option value="หาเพื่อนติว">หาเพื่อนติว</option>
-                  <option value="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</option>
-                  <option value="รีวิววิชา">รีวิววิชา</option>
-                </select>
-                <label class="checkbox-inline">
-                  <input type="checkbox" id="post-anonymous" />
-                  <span>โพสต์แบบไม่ระบุตัวตน (โชว์แค่อวตาร์)</span>
-                </label>
+      <!-- 4. COMMUNITY VIEW (Locked Top + Wide Feed + Locked Bottom Post Composer) -->
+      <section id="view-community" class="stage-view locked-page" aria-label="คอมมูนิตี้ ม.ราม">
+        <div class="locked-top-bar">
+          <div class="locked-inner wide">
+            <div class="locked-top-head">
+              <div>
+                <h1>คอมมูนักศึกษา ม.ราม</h1>
+                <p>ชวนกินข้าวหน้าม. หาตี้ติวสอบ รีวิววิชา หรือเม้าท์ชีวิตเด็กหัวหมาก–บางนา</p>
               </div>
-              <button type="submit" id="btn-submit-post" class="btn btn-primary btn-sm">โพสต์เลย</button>
             </div>
-          </form>
-
-          <div class="category-bar" id="community-categories">
-            <button type="button" class="filter-pill active" data-cat="ทั้งหมด">ทั้งหมด</button>
-            <button type="button" class="filter-pill" data-cat="หัวหมาก">หัวหมาก</button>
-            <button type="button" class="filter-pill" data-cat="บางนา">บางนา</button>
-            <button type="button" class="filter-pill" data-cat="หาเพื่อนติว">หาเพื่อนติว</button>
-            <button type="button" class="filter-pill" data-cat="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</button>
-            <button type="button" class="filter-pill" data-cat="รีวิววิชา">รีวิววิชา</button>
-            <button type="button" class="filter-pill" data-cat="ทั่วไป">ทั่วไป</button>
+            <div class="category-bar compact-cats" id="community-categories">
+              <button type="button" class="filter-pill active" data-cat="ทั้งหมด">ทั้งหมด</button>
+              <button type="button" class="filter-pill" data-cat="หัวหมาก">หัวหมาก</button>
+              <button type="button" class="filter-pill" data-cat="บางนา">บางนา</button>
+              <button type="button" class="filter-pill" data-cat="หาเพื่อนติว">หาเพื่อนติว</button>
+              <button type="button" class="filter-pill" data-cat="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</button>
+              <button type="button" class="filter-pill" data-cat="รีวิววิชา">รีวิววิชา</button>
+              <button type="button" class="filter-pill" data-cat="ทั่วไป">ทั่วไป</button>
+            </div>
           </div>
+        </div>
 
-          <div id="community-feed" class="community-feed"></div>
+        <div class="locked-scroll-body">
+          <div class="locked-inner wide">
+            <div id="community-feed" class="community-feed"></div>
+          </div>
+        </div>
+
+        <div class="locked-bottom-bar">
+          <div class="locked-inner wide">
+            <form id="post-composer" class="composer-card docked">
+              <div class="composer-top">
+                <div id="composer-my-avatar" class="avatar-slot sm"></div>
+                <textarea id="post-content" rows="2" placeholder="แชร์เรื่องราว ชวนติว หรือหาเพื่อนกินข้าวหน้าม.รามได้เลย..."></textarea>
+              </div>
+              <div class="composer-bottom">
+                <div class="composer-options">
+                  <select id="post-category" aria-label="หมวดหมู่โพสต์">
+                    <option value="ทั่วไป">ทั่วไป</option>
+                    <option value="หัวหมาก">หัวหมาก</option>
+                    <option value="บางนา">บางนา</option>
+                    <option value="หาเพื่อนติว">หาเพื่อนติว</option>
+                    <option value="หาเพื่อน/หาคู่">หาเพื่อน/หาคู่</option>
+                    <option value="รีวิววิชา">รีวิววิชา</option>
+                  </select>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="post-anonymous" />
+                    <span>โพสต์ไม่ระบุตัวตน</span>
+                  </label>
+                </div>
+                <button type="submit" id="btn-submit-post" class="btn btn-primary btn-sm">โพสต์เลย</button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -588,109 +596,118 @@
         </div>
       </section>
 
-      <!-- 6. PROFILE MANAGEMENT VIEW -->
-      <section id="view-profile" class="stage-view" aria-label="จัดการโปรไฟล์">
-        <div class="page-container narrow">
-          <header class="page-header-bar">
-            <div>
-              <h1>จัดการโปรไฟล์</h1>
-              <p>ปรับแต่งข้อมูลคณะ วิทยาเขต เป้าหมาย และช่องทางติดต่อที่จะเปิดเผยหลังปลดล็อก Blind Chat</p>
-            </div>
-            <button type="button" id="btn-goto-avatar-from-profile" class="btn btn-secondary btn-sm">🎨 แต่งอวตาร์</button>
-          </header>
-
-          <form id="profile-form" class="profile-editor-card">
-            <div class="profile-summary-head">
-              <div id="profile-avatar-preview" class="avatar-slot lg"></div>
+      <!-- 6. PROFILE MANAGEMENT VIEW (Locked Top + Wide Scroll Form + Locked Bottom Save Bar) -->
+      <section id="view-profile" class="stage-view locked-page" aria-label="จัดการโปรไฟล์">
+        <div class="locked-top-bar">
+          <div class="locked-inner wide">
+            <div class="locked-top-head">
               <div>
-                <h2 id="profile-display-nick">-</h2>
-                <p id="profile-display-meta">-</p>
-                <span class="account-handle" id="profile-display-handle">-</span>
+                <h1>จัดการโปรไฟล์</h1>
+                <p>ปรับแต่งข้อมูลคณะ วิทยาเขต เป้าหมาย และช่องทางติดต่อที่จะเปิดเผยหลังปลดล็อก Blind Chat</p>
               </div>
+              <button type="button" id="btn-goto-avatar-from-profile" class="btn btn-secondary btn-sm">🎨 แต่งอวตาร์</button>
             </div>
+          </div>
+        </div>
 
-            <div class="form-grid-2">
+        <div class="locked-scroll-body">
+          <div class="locked-inner wide">
+            <form id="profile-form" class="profile-editor-card">
+              <div class="profile-summary-head">
+                <div id="profile-avatar-preview" class="avatar-slot lg"></div>
+                <div>
+                  <h2 id="profile-display-nick">-</h2>
+                  <p id="profile-display-meta">-</p>
+                  <span class="account-handle" id="profile-display-handle">-</span>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="prof-nickname">ชื่อเล่น</label>
+                  <input id="prof-nickname" type="text" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-faculty">คณะ</label>
+                  <select id="prof-faculty"></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="prof-campus">วิทยาเขต</label>
+                  <select id="prof-campus">
+                    <option value="หัวหมาก">หัวหมาก</option>
+                    <option value="บางนา">บางนา</option>
+                    <option value="ภูมิภาค/ออนไลน์">ภูมิภาค/ออนไลน์</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="prof-year">รหัส / ชั้นปี</label>
+                  <select id="prof-year">
+                    <option value="รหัส 68">รหัส 68</option>
+                    <option value="รหัส 67">รหัส 67</option>
+                    <option value="รหัส 66">รหัส 66</option>
+                    <option value="รหัส 65">รหัส 65</option>
+                    <option value="ป.โท / อื่นๆ">ป.โท / อื่นๆ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="prof-intent">เป้าหมายใน RamMate</label>
+                  <select id="prof-intent">
+                    <option value="all">ได้หมด (เพื่อน / คุย / คอมมู)</option>
+                    <option value="friend">หาเพื่อน / เพื่อนกินข้าว</option>
+                    <option value="dating">หาคนคุย / หาคู่</option>
+                    <option value="study">หาเพื่อนติวสอบ / แลกชีท</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="prof-social">IG / LINE (โชว์เฉพาะหลังปลดล็อกหรือแชทปกติ)</label>
+                  <input id="prof-social" type="text" placeholder="เช่น IG: @yourname" />
+                </div>
+              </div>
+
               <div class="form-field">
-                <label for="prof-nickname">ชื่อเล่น</label>
-                <input id="prof-nickname" type="text" required />
+                <label for="prof-bio">แนะนำตัวสั้นๆ</label>
+                <textarea id="prof-bio" rows="3" maxlength="280" placeholder="บอกสไตล์การเรียน งานอดิเรก หรือร้านโปรดแถวม.ราม..."></textarea>
               </div>
+
               <div class="form-field">
-                <label for="prof-faculty">คณะ</label>
-                <select id="prof-faculty"></select>
+                <label>ความสนใจ / แท็ก (คลิกเพื่อเลือกหรือเพิ่มใหม่)</label>
+                <div id="prof-interests-tags" class="tag-selector"></div>
+                <div class="add-tag-row">
+                  <input id="prof-custom-tag" type="text" placeholder="เพิ่มความสนใจอื่น เช่น ชมรมถ่ายภาพ" maxlength="24" />
+                  <button type="button" id="btn-add-tag" class="btn btn-secondary btn-sm">เพิ่มแท็ก</button>
+                </div>
               </div>
-            </div>
 
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="prof-campus">วิทยาเขต</label>
-                <select id="prof-campus">
-                  <option value="หัวหมาก">หัวหมาก</option>
-                  <option value="บางนา">บางนา</option>
-                  <option value="ภูมิภาค/ออนไลน์">ภูมิภาค/ออนไลน์</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="prof-year">รหัส / ชั้นปี</label>
-                <select id="prof-year">
-                  <option value="รหัส 68">รหัส 68</option>
-                  <option value="รหัส 67">รหัส 67</option>
-                  <option value="รหัส 66">รหัส 66</option>
-                  <option value="รหัส 65">รหัส 65</option>
-                  <option value="ป.โท / อื่นๆ">ป.โท / อื่นๆ</option>
-                </select>
-              </div>
-            </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="prof-allow-blind" />
+                <div>
+                  <strong>เปิดรับการสุ่มแชท Blind Chat</strong>
+                  <span>อนุญาตให้ระบบจับคู่คุณในคิวสุ่มแชทแบบไม่เปิดหน้า</span>
+                </div>
+              </label>
 
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="prof-intent">เป้าหมายใน RamMate</label>
-                <select id="prof-intent">
-                  <option value="all">ได้หมด (เพื่อน / คุย / คอมมู)</option>
-                  <option value="friend">หาเพื่อน / เพื่อนกินข้าว</option>
-                  <option value="dating">หาคนคุย / หาคู่</option>
-                  <option value="study">หาเพื่อนติวสอบ / แลกชีท</option>
-                </select>
+              <div class="toggle-row" style="justify-content:space-between;">
+                <div>
+                  <strong>🔔 แจ้งเตือนข้อความผ่านมือถือ (Mobile Push)</strong>
+                  <span id="prof-push-status">รับแจ้งเตือนเด้งขึ้นจอมือถือแม้พับหน้าจอ (Android &amp; iOS เพิ่มลงหน้าจอโฮม)</span>
+                </div>
+                <button type="button" id="btn-profile-push" class="btn btn-gold btn-sm">เปิดแจ้งเตือนมือถือ</button>
               </div>
-              <div class="form-field">
-                <label for="prof-social">IG / LINE (โชว์เฉพาะหลังปลดล็อกหรือแชทปกติ)</label>
-                <input id="prof-social" type="text" placeholder="เช่น IG: @yourname" />
-              </div>
-            </div>
+            </form>
+          </div>
+        </div>
 
-            <div class="form-field">
-              <label for="prof-bio">แนะนำตัวสั้นๆ</label>
-              <textarea id="prof-bio" rows="3" maxlength="280" placeholder="บอกสไตล์การเรียน งานอดิเรก หรือร้านโปรดแถวม.ราม..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label>ความสนใจ / แท็ก (คลิกเพื่อเลือกหรือเพิ่มใหม่)</label>
-              <div id="prof-interests-tags" class="tag-selector"></div>
-              <div class="add-tag-row">
-                <input id="prof-custom-tag" type="text" placeholder="เพิ่มความสนใจอื่น เช่น ชมรมถ่ายภาพ" maxlength="24" />
-                <button type="button" id="btn-add-tag" class="btn btn-secondary btn-sm">เพิ่มแท็ก</button>
-              </div>
-            </div>
-
-            <label class="toggle-row">
-              <input type="checkbox" id="prof-allow-blind" />
-              <div>
-                <strong>เปิดรับการสุ่มแชท Blind Chat</strong>
-                <span>อนุญาตให้ระบบจับคู่คุณในคิวสุ่มแชทแบบไม่เปิดหน้า</span>
-              </div>
-            </label>
-
-            <div class="toggle-row" style="justify-content:space-between;">
-              <div>
-                <strong>🔔 แจ้งเตือนข้อความผ่านมือถือ (Mobile Push)</strong>
-                <span id="prof-push-status">รับแจ้งเตือนเด้งขึ้นจอมือถือแม้พับหน้าจอ (Android &amp; iOS เพิ่มลงหน้าจอโฮม)</span>
-              </div>
-              <button type="button" id="btn-profile-push" class="btn btn-gold btn-sm">เปิดแจ้งเตือนมือถือ</button>
-            </div>
-
-            <div class="profile-form-footer">
-              <button type="submit" id="btn-save-profile" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
-            </div>
-          </form>
+        <div class="locked-bottom-bar">
+          <div class="locked-inner wide profile-bottom-actions">
+            <span class="bottom-hint">แก้ไขข้อมูลแล้วกดบันทึกเพื่ออัปเดตทันที</span>
+            <button type="submit" form="profile-form" id="btn-save-profile" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+          </div>
         </div>
       </section>
 
@@ -836,6 +853,6 @@
   <script src="/js/avatar.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>
-  <script src="/js/app.js?v=5"></script>
+  <script src="/js/app.js?v=6"></script>
 </body>
 </html>

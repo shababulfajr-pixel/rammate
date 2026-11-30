@@ -1630,12 +1630,19 @@
         }
       });
     }
-    $('chat-input')?.addEventListener('focus', () => {
-      setTimeout(syncViewport, 120);
-      setTimeout(syncViewport, 320);
+    $('app-shell')?.addEventListener('focusin', (e) => {
+      const el = e.target;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+        setTimeout(() => {
+          syncViewport();
+          if (el.id !== 'chat-input' && el.id !== 'post-content') {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }, 160);
+      }
     });
-    $('chat-input')?.addEventListener('blur', () => {
-      setTimeout(syncViewport, 120);
+    $('app-shell')?.addEventListener('focusout', () => {
+      setTimeout(syncViewport, 140);
     });
   }
 
