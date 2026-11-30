@@ -1311,6 +1311,22 @@
     $('profile-modal').addEventListener('click', (e) => {
       if (e.target === $('profile-modal')) $('profile-modal').classList.add('hidden');
     });
+
+    // Keep chat input & latest messages visible when virtual keyboard opens on mobile/iPad
+    const scrollFeedToBottom = () => {
+      const feed = $('message-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    };
+    $('chat-input')?.addEventListener('focus', () => {
+      setTimeout(scrollFeedToBottom, 220);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        if (state.currentView === 'chat' && state.activeRoomId) {
+          scrollFeedToBottom();
+        }
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', bootstrap);

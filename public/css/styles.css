@@ -525,6 +525,7 @@ textarea {
   display: grid;
   grid-template-columns: var(--rail-width) 1fr;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-canvas);
 }
@@ -649,20 +650,29 @@ textarea {
 }
 
 .main-stage {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
   position: relative;
 }
 
 .stage-view {
   display: none;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .stage-view.active {
   display: block;
 }
 #view-chat.active {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -670,7 +680,10 @@ textarea {
 .chat-workspace {
   display: grid;
   grid-template-columns: 330px 1fr;
+  flex: 1;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: var(--bg-surface);
 }
 
@@ -679,6 +692,8 @@ textarea {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: #FCFBF8;
 }
 
@@ -828,6 +843,8 @@ textarea {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: var(--bg-canvas);
   min-width: 0;
 }
@@ -866,8 +883,10 @@ textarea {
 .chat-active-panel {
   display: flex;
   flex-direction: column;
+  flex: 1;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .thread-header {
@@ -878,6 +897,7 @@ textarea {
   padding: 13px 20px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .thread-header-left {
@@ -971,7 +991,9 @@ textarea {
 
 .message-feed {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
@@ -1188,6 +1210,8 @@ textarea {
   padding: 12px 18px;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 5;
 }
 .composer-tool {
   width: 38px;
@@ -2021,12 +2045,13 @@ textarea {
   .app-shell {
     grid-template-columns: 1fr;
     height: calc(100vh - 64px);
+    height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
   }
   .nav-rail {
     display: none;
   }
   .main-stage {
-    height: calc(100vh - 64px);
+    height: 100%;
   }
   .mobile-bottom-nav {
     display: grid;
@@ -2035,7 +2060,8 @@ textarea {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 64px;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--bg-surface);
     border-top: 1px solid var(--border-subtle);
     z-index: 50;
@@ -2067,6 +2093,12 @@ textarea {
   .chat-workspace:not(.thread-open) .chat-thread-pane {
     display: none;
   }
+  .chat-composer {
+    padding: 10px 12px;
+  }
+  .chat-composer input {
+    font-size: 16px; /* Prevents iOS Safari zoom when tapping chat box */
+  }
   .mobile-only {
     display: inline-flex;
   }
@@ -2089,6 +2121,7 @@ textarea {
   color: #FFFFFF;
   font-size: 13px;
   border-bottom: 2px solid var(--ru-gold);
+  flex-shrink: 0;
 }
 .announcement-banner .btn-icon-ghost {
   color: rgba(255, 255, 255, 0.8);
