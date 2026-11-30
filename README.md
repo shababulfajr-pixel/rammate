@@ -36,8 +36,10 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-### 3. Deploy ออนไลน์บน Render.com (1-Click Blueprint)
-อัปโหลดโค้ดนี้ขึ้น GitHub แล้วสร้าง **New Blueprint** บน Render ระบบจะอ่านไฟล์ `render.yaml` และสร้าง Web Service + PostgreSQL + Redis ให้อัตโนมัติ
+### 3. Deploy ออนไลน์บน Render.com (1-Click Blueprint — พร้อม PostgreSQL + Redis)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shababulfajr-pixel/rammate)
+
+กดปุ่มด้านบนหรือสร้าง **New Blueprint** บน Render แล้วเลือก Repository `shababulfajr-pixel/rammate` ระบบจะอ่านไฟล์ `render.yaml` และสร้าง Web Service + PostgreSQL + Redis ให้อัตโนมัติ
 
 ### 4. ทดสอบรับโหลด (Load Benchmark)
 ```bash
