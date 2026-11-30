@@ -519,4 +519,5 @@ module.exports = {
   hub,
   formatRoomForUser,
   isBlockedPair,
+  generateDemoReply,
 };

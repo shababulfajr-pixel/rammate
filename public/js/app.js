@@ -449,11 +449,14 @@
   async function sendChatMessage(content, msgType = 'text') {
     if (!state.activeRoomId || !content.trim()) return;
     try {
-      const { message, room } = await window.RamAPI.post(
+      const { message, peer_reply, room } = await window.RamAPI.post(
         `/api/rooms/${state.activeRoomId}/messages`,
         { content: content.trim(), msg_type: msgType }
       );
       appendMessageIfNew(room, message);
+      if (peer_reply) {
+        setTimeout(() => appendMessageIfNew(room, peer_reply), 450);
+      }
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -515,7 +518,7 @@
   }
 
   // ---------------- Blind Chat Queue ----------------
-  function startBlindQueue() {
+  async function startBlindQueue() {
     state.inBlindQueue = true;
     $('blind-queue-panel').classList.remove('hidden');
     $('btn-start-blind-queue').classList.add('hidden');
@@ -527,14 +530,25 @@
       campus: state.blindCampus,
     });
     if (!sent) {
-      window.RamAPI.ws.connect();
-      setTimeout(() => {
-        window.RamAPI.ws.send({
-          type: 'blind_join',
+      // Serverless HTTP fallback (e.g., on Vercel)
+      try {
+        const res = await window.RamAPI.post('/api/blind/match', {
           mode: state.blindMode,
           campus: state.blindCampus,
         });
-      }, 600);
+        state.inBlindQueue = false;
+        $('blind-queue-panel').classList.add('hidden');
+        $('btn-start-blind-queue').classList.remove('hidden');
+        $('blind-mystery-ring').classList.remove('searching');
+        if (res.room) {
+          showToast(`จับคู่ Blind Chat สำเร็จ! พบกับ ${res.room.partner.nickname} 🎭`, 'gold');
+          switchView('chat');
+          await openRoom(res.room.id);
+        }
+      } catch (err) {
+        cancelBlindQueue();
+        showToast(err.message, 'error');
+      }
     }
   }
 
@@ -1081,10 +1095,14 @@
     $('btn-reveal-profile').addEventListener('click', async () => {
       if (!state.activeRoomId) return;
       try {
-        const { room } = await window.RamAPI.post(`/api/rooms/${state.activeRoomId}/reveal`, {});
+        const { room, unlocked_now } = await window.RamAPI.post(`/api/rooms/${state.activeRoomId}/reveal`, {});
         state.activeRoom = room;
         renderActiveRoomHeader();
-        if (!room.is_revealed) {
+        if (unlocked_now || room.is_revealed) {
+          await openRoom(room.id);
+          showToast(`ปลดล็อกโปรไฟล์สำเร็จ! ยินดีที่ได้รู้จัก ${room.partner.nickname} 🎉`, 'success');
+          openPartnerProfileModal(room.partner);
+        } else {
           showToast('ส่งคำขอเปิดโปรไฟล์แล้ว รออีกฝ่ายกดตกลงนะ 🔓', 'gold');
         }
       } catch (err) {

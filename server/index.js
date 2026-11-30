@@ -1,110 +1,13 @@
 require('dotenv').config();
 const http = require('http');
-const path = require('path');
-const express = require('express');
-const cookieParser = require('cookie-parser');
-const helmet = require('helmet');
-const compression = require('compression');
-const rateLimit = require('express-rate-limit');
 const { WebSocketServer } = require('ws');
 
+const { app } = require('./app');
 const { initDatabase, getUserById, db, DB_ENGINE } = require('./db');
 const { COOKIE_NAME, verifySession, parseCookiesFromHeader } = require('./auth');
 const { hub } = require('./realtime');
 
-const authRoutes = require('./routes/auth');
-const profileRoutes = require('./routes/profile');
-const communityRoutes = require('./routes/community');
-const chatRoutes = require('./routes/chat');
-const adminRoutes = require('./routes/admin');
-
-const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-
-// Behind reverse proxies (Render, Railway, Fly.io, Cloudflare, Nginx)
-app.set('trust proxy', 1);
-
-// Security headers & gzip compression for fast mobile loading
-app.use(
-  helmet({
-    contentSecurityPolicy: false, // Allows Google Fonts & inline SVG cleanly
-    crossOriginEmbedderPolicy: false,
-  })
-);
-app.use(compression());
-app.use(express.json({ limit: '512kb' }));
-app.use(cookieParser());
-
-// Rate limiters tuned for 5,000++ concurrent users (per-IP protection against abuse)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: Number(process.env.AUTH_RATE_LIMIT) || 40,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'ทำรายการถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' },
-});
-
-const apiLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: Number(process.env.API_RATE_LIMIT) || 240,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'คำขอมากเกินไป กรุณารอสักครู่' },
-});
-
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-app.use('/api', apiLimiter);
-
-// Attach authenticated user from signed HttpOnly cookie
-app.use(async (req, res, next) => {
-  try {
-    const token = req.cookies && req.cookies[COOKIE_NAME];
-    const uid = verifySession(token);
-    if (uid) {
-      const user = await getUserById(uid);
-      if (user) req.user = user;
-    }
-  } catch (err) {
-    console.error('Session lookup error:', err);
-  }
-  next();
-});
-
-// Health & readiness probe (for Docker / Kubernetes / Render / Railway)
-app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    engine: DB_ENGINE,
-    redis: hub.redisEnabled,
-    online_count: hub.getOnlineCount(),
-    sockets: hub.getSocketCount(),
-    queue_count: hub.blindQueue.size,
-    uptime: Math.floor(process.uptime()),
-  });
-});
-
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api', profileRoutes);
-app.use('/api', communityRoutes);
-app.use('/api', chatRoutes);
-app.use('/api/admin', adminRoutes);
-
-// Static frontend with caching headers
-const publicDir = path.join(__dirname, '..', 'public');
-app.use(
-  express.static(publicDir, {
-    maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
-  })
-);
-
-app.get('/{*splat}', (req, res) => {
-  if (req.path.startsWith('/api/')) {
-    return res.status(404).json({ error: 'API endpoint not found' });
-  }
-  res.sendFile(path.join(publicDir, 'index.html'));
-});
 
 const server = http.createServer(app);
 server.keepAliveTimeout = 65000;
@@ -114,8 +17,8 @@ server.headersTimeout = 66000;
 const wss = new WebSocketServer({
   server,
   path: '/ws',
-  maxPayload: 16 * 1024, // 16KB cap per WS frame prevents memory DoS
-  perMessageDeflate: false, // Disabled for much lower RAM per socket at 5,000+ connections!
+  maxPayload: 16 * 1024,
+  perMessageDeflate: false,
 });
 
 wss.on('connection', async (ws, req) => {
@@ -137,10 +40,8 @@ wss.on('connection', async (ws, req) => {
       ws.isAlive = true;
     });
 
-    // Per-socket sliding window anti-spam (max 25 WS events per 10s)
     let eventCount = 0;
     let windowStart = Date.now();
-
     hub.addClient(uid, ws);
 
     ws.on('message', async (raw) => {

@@ -119,12 +119,20 @@ async function getUserById(id) {
   return db.get('SELECT * FROM users WHERE id = ?', [Number(id)]);
 }
 
+let initPromise = null;
+
 async function initDatabase() {
+  if (initPromise) return initPromise;
+  initPromise = _initDatabaseImpl();
+  return initPromise;
+}
+
+async function _initDatabaseImpl() {
   if (USE_POSTGRES) {
     const { Pool } = require('pg');
     pgPool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      max: Number(process.env.PG_POOL_MAX) || 30,
+      max: Number(process.env.PG_POOL_MAX) || (process.env.VERCEL ? 5 : 30),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
       ssl: process.env.PG_SSL === 'false' ? false : process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
@@ -133,15 +141,15 @@ async function initDatabase() {
     console.log('[DB] Connected to PostgreSQL pool (production mode)');
   } else {
     const { DatabaseSync } = require('node:sqlite');
-    const dataDir = path.join(__dirname, '..', 'data');
+    const dataDir = process.env.VERCEL ? '/tmp' : path.join(__dirname, '..', 'data');
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
     const dbPath = path.join(dataDir, 'rammate.db');
     sqliteDb = new DatabaseSync(dbPath);
     sqliteDb.exec('PRAGMA journal_mode = WAL;');
     sqliteDb.exec('PRAGMA synchronous = NORMAL;');
-    sqliteDb.exec('PRAGMA cache_size = -64000;');
+    sqliteDb.exec('PRAGMA cache_size = -32000;');
     sqliteDb.exec('PRAGMA foreign_keys = ON;');
-    console.log('[DB] Connected to SQLite WAL (local mode)');
+    console.log(`[DB] Connected to SQLite WAL (${dbPath})`);
   }
 
   const pk = USE_POSTGRES ? 'SERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
@@ -253,6 +261,12 @@ async function initDatabase() {
       admin_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       action TEXT NOT NULL,
       target_info TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS blind_queue (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      mode TEXT DEFAULT 'all',
+      campus TEXT DEFAULT 'all',
       created_at TEXT NOT NULL
     )`,
     // Production indexes for 5,000++ users & fast cursor pagination

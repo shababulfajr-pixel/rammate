@@ -36,12 +36,18 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-### 3. Deploy ออนไลน์บน Render.com (1-Click Blueprint — พร้อม PostgreSQL + Redis)
+### 3. Deploy ออนไลน์บน Vercel (1-Click Public Deploy)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fshababulfajr-pixel%2Frammate&project-name=rammate&repository-name=rammate)
+
+- เปิดใช้งานได้ทันทีเป็น **Public URL** (`https://rammate.vercel.app`)
+- รองรับ **PostgreSQL** (`DATABASE_URL` จาก Neon / Supabase / Vercel Postgres) เพื่อเก็บข้อมูลถาวรและรองรับ **5,000++ คน** (หากยังไม่ใส่ `DATABASE_URL` จะรันโหมดทดลองอัตโนมัติ)
+
+### 4. Deploy ออนไลน์บน Render.com (แนะนำสำหรับ WebSocket เต็มรูปแบบ 5,000++ คน)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shababulfajr-pixel/rammate)
 
 กดปุ่มด้านบนหรือสร้าง **New Blueprint** บน Render แล้วเลือก Repository `shababulfajr-pixel/rammate` ระบบจะอ่านไฟล์ `render.yaml` และสร้าง Web Service + PostgreSQL + Redis ให้อัตโนมัติ
 
-### 4. ทดสอบรับโหลด (Load Benchmark)
+### 5. ทดสอบรับโหลด (Load Benchmark)
 ```bash
 npm run loadtest
 ```
