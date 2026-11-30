@@ -83,6 +83,7 @@ app.get('/api/health', (req, res) => {
     engine: DB_ENGINE,
     serverless: Boolean(process.env.VERCEL),
     redis: hub.redisEnabled,
+    demo_admin_enabled: process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEMO_ADMIN === 'true',
     online_count: hub.getOnlineCount(),
     sockets: hub.getSocketCount(),
     queue_count: hub.blindQueue.size,

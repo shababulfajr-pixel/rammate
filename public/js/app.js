@@ -144,6 +144,15 @@
     bindRealtimeEvents();
 
     try {
+      const health = await window.RamAPI.get('/api/health');
+      if (health && health.demo_admin_enabled === false) {
+        $('btn-demo-admin')?.classList.add('hidden');
+        const hint = document.querySelector('.auth-hint');
+        if (hint) hint.textContent = 'เข้าสู่ระบบด้วยชื่อผู้ใช้/อีเมล หรือสมัครสมาชิกใหม่ได้ทันที';
+      }
+    } catch {}
+
+    try {
       const { user } = await window.RamAPI.get('/api/auth/me');
       if (user) {
         onAuthenticated(user);
