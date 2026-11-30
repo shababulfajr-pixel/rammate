@@ -63,7 +63,7 @@
         <form id="login-form" class="auth-form">
           <div class="form-field">
             <label for="login-identifier">ชื่อผู้ใช้ หรือ อีเมล</label>
-            <input id="login-identifier" name="identifier" type="text" placeholder="เช่น demo_ram หรืออีเมลของคุณ" autocomplete="username" required />
+            <input id="login-identifier" name="identifier" type="text" placeholder="กรอกชื่อผู้ใช้ หรืออีเมลของคุณ" autocomplete="username" required />
           </div>
           <div class="form-field">
             <label for="login-password">รหัสผ่าน</label>
@@ -72,15 +72,8 @@
           <div id="login-error" class="form-error hidden"></div>
           <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
 
-          <div class="auth-divider"><span>หรือทดลองใช้งานทันที</span></div>
-          <button type="button" id="btn-demo-login" class="btn btn-gold btn-block">
-            เข้าใช้งานด้วยบัญชีทดลอง นศ. (ต้นกล้า • รัฐศาสตร์ หัวหมาก)
-          </button>
-          <button type="button" id="btn-demo-admin" class="btn btn-secondary btn-block">
-            🛡️ เข้าสู่ระบบแอดมิน (Admin Dashboard)
-          </button>
           <p class="auth-hint">
-            นศ.: <code>demo_ram</code> / <code>rammate1234</code> • แอดมิน: <code>admin</code> / <code>adminram1234</code>
+            ยังไม่มีบัญชีใช่ไหม? กดแท็บ <strong>สมัครสมาชิกใหม่</strong> ด้านบนเพื่อสร้างโปรไฟล์และอวตาร์ของคุณได้เลย (ผู้ใช้จริง 100% ไม่มีบอท)
           </p>
         </form>
 
@@ -399,8 +392,8 @@
               <div id="blind-queue-panel" class="blind-queue-panel hidden">
                 <div class="spinner"></div>
                 <div>
-                  <strong>กำลังค้นหาคู่สุ่ม ม.ราม ที่ตรงใจ...</strong>
-                  <p>ระบบจับคู่กับผู้ใช้ออนไลน์จริงเป็นอันดับแรก และเปิดห้องทันทีที่เจอคู่</p>
+                  <strong>กำลังรอเพื่อน นศ. ม.ราม ตัวจริงเข้ามาจับคู่...</strong>
+                  <p id="blind-queue-sub">จับคู่เฉพาะผู้ใช้ออนไลน์จริง 100% (ไม่มีบอท) ระบบจะเปิดห้องทันทีที่เจอคู่</p>
                 </div>
                 <button type="button" id="btn-cancel-blind" class="btn btn-secondary btn-sm">ยกเลิก</button>
               </div>
@@ -409,7 +402,7 @@
                 🎭 เริ่มสุ่มแชทตอนนี้เลย
               </button>
               <p class="blind-footnote">
-                เคล็ดลับ: เปิดแอป 2 แท็บด้วยคนละบัญชีเพื่อลองสุ่มแชทจับคู่กันแบบเรียลไทม์ หรือกดสุ่มคนเดียวระบบจะจับคู่กับเพื่อน นศ. ม.ราม อัตโนมัติเมื่อคิวว่าง
+                ระบบสุ่มแชทจับคู่เฉพาะผู้ใช้ออนไลน์จริง 100% (ไม่มีบอท) — ชวนเพื่อนเข้ามาเล่นพร้อมกันได้เลย!
               </p>
             </div>
           </div>

@@ -134,7 +134,7 @@ router.get('/users/discover', requireAuth, async (req, res) => {
     return {
       ...u,
       waved_by_me: wavedSet.has(u.id),
-      is_online: onlineIds.has(u.id) || u.is_demo_peer,
+      is_online: onlineIds.has(u.id),
     };
   });
 
@@ -204,7 +204,6 @@ router.post('/users/:id/wave', requireAuth, async (req, res) => {
       );
       const savedMsg = await db.get('SELECT * FROM messages WHERE id = ?', [msgId]);
       await hub.emitMessage(room, savedMsg);
-      hub.maybeTriggerDemoReply(room, req.user.id, greeting, 'text');
     }
 
     return res.json({

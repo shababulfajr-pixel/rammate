@@ -346,6 +346,9 @@ async function seedInitialData() {
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@rammate.app';
   const adminPass = process.env.ADMIN_PASSWORD || 'adminram1234';
 
+  // Purge any previously seeded bot/demo accounts from existing live databases (cascades fake posts/rooms/messages)
+  await db.run("DELETE FROM users WHERE is_demo_peer = 1 OR username = 'demo_ram'");
+
   // Ensure Admin account always exists
   const existingAdmin = await db.get('SELECT id FROM users WHERE username = ?', [adminUser]);
   let adminId = existingAdmin ? Number(existingAdmin.id) : 0;
@@ -364,7 +367,7 @@ async function seedInitialData() {
         'all',
         'ผู้ดูแลระบบคอมมูนิตี้นักศึกษา ม.รามคำแหง ดูแลความปลอดภัยและกิจกรรมในแอป 🛡️',
         JSON.stringify(['ดูแลระบบ', 'กิจกรรมม.ราม', 'หัวหมาก', 'บางนา']),
-        'LINE OA: @rammate.ru',
+        '',
         JSON.stringify({
           bg: 'navy',
           skin: 'warm',
@@ -381,190 +384,20 @@ async function seedInitialData() {
     );
   }
 
-  // Seed initial demo students & posts only if DB has <= 1 user (just admin)
-  const cntRow = await db.get('SELECT COUNT(*) as cnt FROM users');
-  if (Number(cntRow.cnt) > 1) return;
-
-  const demoPass = hashPassword('rammate1234');
-  const seedUsers = [
-    {
-      username: 'mind_humanities',
-      email: 'mind@rammate.demo',
-      nickname: 'มายด์',
-      faculty: 'คณะมนุษยศาสตร์',
-      campus: 'หัวหมาก',
-      year_label: 'รหัส 67',
-      intent: 'all',
-      bio: 'เอกอิ๊งหัวหมาก ชอบนั่งอ่านหนังสือคาเฟ่หลังราม หาเพื่อนไปกินหมาล่ากับคนคุยที่คุยกันรู้เรื่อง ☕✨',
-      interests: ['คาเฟ่หน้าม.', 'หมาล่า', 'ดูหนัง', 'ฟังเพลงอินดี้', 'ติวสอบ'],
-      social_handle: 'IG: @mind.ru67',
-      is_verified: 1,
-      is_demo_peer: 1,
-      avatar: { bg: 'blush', skin: 'ivory', hairStyle: 'long', hairColor: 'chestnut', eyes: 'sparkle', mouth: 'smile', outfit: 'cardigan', accessory: 'ribbon' },
-    },
-    {
-      username: 'non_law',
-      email: 'non@rammate.demo',
-      nickname: 'นนท์',
-      faculty: 'คณะนิติศาสตร์',
-      campus: 'หัวหมาก',
-      year_label: 'รหัส 66',
-      intent: 'friend',
-      bio: 'เด็กนิติสายอ่านประมวล ตึก KLB คือบ้านหลังที่สอง เย็นๆ ชอบไปวิ่ง กกท. ใครหาเพื่อนติวกฎหมายทักได้!',
-      interests: ['วิ่งกกท.', 'ติวสอบ', 'กาแฟดำ', 'ฟุตบอล'],
-      social_handle: 'IG: @non.lawru',
-      is_verified: 1,
-      is_demo_peer: 1,
-      avatar: { bg: 'sky', skin: 'warm', hairStyle: 'curtain', hairColor: 'black', eyes: 'almond', mouth: 'smirk', outfit: 'ru_uniform', accessory: 'glasses' },
-    },
-    {
-      username: 'fern_masscomm',
-      email: 'fern@rammate.demo',
-      nickname: 'เฟิร์น',
-      faculty: 'คณะสื่อสารมวลชน',
-      campus: 'หัวหมาก',
-      year_label: 'รหัส 67',
-      intent: 'dating',
-      bio: 'ชอบถ่ายรูปฟิล์ม เดินตลาดนัด กกท. ตอนเย็น อยากเจอคนใจดี ชอบคุยยาวๆ ใน Blind Chat ก่อนเปิดหน้า 📷',
-      interests: ['ถ่ายรูปฟิล์ม', 'ตลาดนัดกกท.', 'แมว', 'คาเฟ่หน้าม.'],
-      social_handle: 'IG: @fernfilm.ru',
-      is_verified: 1,
-      is_demo_peer: 1,
-      avatar: { bg: 'peach', skin: 'porcelain', hairStyle: 'bob', hairColor: 'caramel', eyes: 'wink', mouth: 'cat', outfit: 'street', accessory: 'headphones' },
-    },
-    {
-      username: 'phum_eng',
-      email: 'phum@rammate.demo',
-      nickname: 'ภูมิ',
-      faculty: 'คณะวิศวกรรมศาสตร์',
-      campus: 'หัวหมาก',
-      year_label: 'รหัส 66',
-      intent: 'dating',
-      bio: 'วิศวะคอม ม.ราม สายเขียนโค้ด+เล่นเกมดึกๆ หาคนคุยแก้เหงาช่วงใกล้สอบ หรือชวนไปกินชาบูหน้าม.ก็ได้',
-      interests: ['เล่นเกม', 'เขียนโค้ด', 'ชาบู', 'บอร์ดเกม'],
-      social_handle: 'IG: @phum.devru',
-      is_verified: 0,
-      is_demo_peer: 1,
-      avatar: { bg: 'navy', skin: 'honey', hairStyle: 'wolf', hairColor: 'navy', eyes: 'chill', mouth: 'grin', outfit: 'workshop', accessory: 'headphones' },
-    },
-    {
-      username: 'praew_bba',
-      email: 'praew@rammate.demo',
-      nickname: 'แพรว',
-      faculty: 'คณะบริหารธุรกิจ',
-      campus: 'บางนา',
-      year_label: 'รหัส 68',
-      intent: 'friend',
-      bio: 'เด็กปี 1 ราม 2 บางนา เพิ่งเข้ามายังไม่ค่อยมีเพื่อนเลย มาเป็นเพื่อนเดินหาของกินตลาดนัมเบอร์วันกันเถอะ!',
-      interests: ['ราม2บางนา', 'ชาไข่มุก', 'ดูซีรีส์', 'ติวสอบ'],
-      social_handle: 'IG: @praew.bangna',
-      is_verified: 1,
-      is_demo_peer: 1,
-      avatar: { bg: 'mint', skin: 'ivory', hairStyle: 'ponytail', hairColor: 'espresso', eyes: 'happy', mouth: 'laugh', outfit: 'hoodie', accessory: 'earring' },
-    },
-    {
-      username: 'guy_econ',
-      email: 'guy@rammate.demo',
-      nickname: 'กาย',
-      faculty: 'คณะเศรษฐศาสตร์',
-      campus: 'บางนา',
-      year_label: 'รหัส 65',
-      intent: 'study',
-      bio: 'เรียนด้วยทำงานพาร์ทไทม์ด้วย ลงซัมเมอร์ทุกปี หาเพื่อนแลกชีทสรุปกับเพื่อนคุยชิลๆ ช่วงพักเบรก',
-      interests: ['ชีทสรุป', 'ลงทุน', 'บอร์ดเกม', 'ดนตรีสด'],
-      social_handle: 'IG: @guy.econru',
-      is_verified: 0,
-      is_demo_peer: 1,
-      avatar: { bg: 'gold', skin: 'tan', hairStyle: 'short', hairColor: 'black', eyes: 'round', mouth: 'smile', outfit: 'denim', accessory: 'cap' },
-    },
-    {
-      username: 'demo_ram',
-      email: 'demo@rammate.app',
-      nickname: 'ต้นกล้า',
-      faculty: 'คณะรัฐศาสตร์',
-      campus: 'หัวหมาก',
-      year_label: 'รหัส 67',
-      intent: 'all',
-      bio: 'เด็กสิงห์ทอง ม.ราม หัวหมาก ชอบหาเพื่อนใหม่ คุยง่าย สบายๆ ชวนไปกินข้าวหน้าม.หรือเล่น Blind Chat ได้ตลอด!',
-      interests: ['คาเฟ่หน้าม.', 'ดูหนัง', 'วิ่งกกท.', 'ติวสอบ', 'ดนตรีสด'],
-      social_handle: 'IG: @tonkla.ru',
-      is_verified: 1,
-      is_demo_peer: 0,
-      avatar: { bg: 'cream', skin: 'warm', hairStyle: 'fringe', hairColor: 'espresso', eyes: 'round', mouth: 'smile', outfit: 'ru_uniform', accessory: 'glasses' },
-    },
-  ];
-
-  const ids = {};
-  for (const u of seedUsers) {
-    ids[u.username] = await db.insert(
-      `INSERT INTO users (username, email, password_hash, nickname, faculty, campus, year_label, intent, bio, interests, social_handle, avatar_json, role, is_verified, allow_blind_chat, is_demo_peer, last_seen_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user', ?, 1, ?, ?, ?)`,
+  // Ensure at least one welcome announcement exists on a fresh DB
+  const annCount = await db.get('SELECT COUNT(*) as cnt FROM announcements');
+  if (Number(annCount?.cnt || 0) === 0 && adminId) {
+    await db.insert(
+      `INSERT INTO announcements (admin_id, title, message, is_active, created_at)
+       VALUES (?, ?, ?, 1, ?)`,
       [
-        u.username,
-        u.email,
-        demoPass,
-        u.nickname,
-        u.faculty,
-        u.campus,
-        u.year_label,
-        u.intent,
-        u.bio,
-        JSON.stringify(u.interests),
-        u.social_handle,
-        JSON.stringify(u.avatar),
-        u.is_verified,
-        u.is_demo_peer,
-        now,
+        adminId,
+        'ยินดีต้อนรับสู่ RamMate ม.ราม!',
+        'พื้นที่หาเพื่อน หาคู่ คอมมู และสุ่มแชท Blind Chat สำหรับนักศึกษา ม.รามคำแหง ตัวจริง 100% (ไม่มีบอท)',
         now,
       ]
     );
   }
-
-  // Seed posts
-  const p1 = await db.insert(
-    'INSERT INTO posts (user_id, category, content, is_anonymous, created_at) VALUES (?, ?, ?, 0, ?)',
-    [ids.mind_humanities, 'หัวหมาก', 'เย็นนี้มีใครไปเดินตลาดนัด กกท. หรือหาร้านหมาล่าหน้าม.รามไหมคะ? อ่านหนังสือที่สำนักหอสมุดทั้งวันแล้วอยากพักกินของอร่อยมาก 🍜✨', now]
-  );
-  const p2 = await db.insert(
-    'INSERT INTO posts (user_id, category, content, is_anonymous, created_at) VALUES (?, ?, ?, 0, ?)',
-    [ids.praew_bba, 'บางนา', 'เด็กปี 1 ราม 2 บางนา มารายงานตัวหน่อยค่าา หาเพื่อนเดินไปตึกเรียนด้วยกันกับเพื่อนกินชาไข่มุกแถวตลาดนัมเบอร์วัน 🧋💛', now]
-  );
-  await db.insert(
-    'INSERT INTO posts (user_id, category, content, is_anonymous, created_at) VALUES (?, ?, ?, 0, ?)',
-    [ids.non_law, 'หาเพื่อนติว', 'ตั้งตี้ติว LAW1101 กับ LAW2101 เสาร์นี้ที่ชั้น 3 หอสมุดกลาง ใครลงเทอมนี้แล้วอยากมารุมท่องมาตราด้วยกัน ทักแชทมาได้เลยครับ 📚⚖️', now]
-  );
-  await db.insert(
-    'INSERT INTO posts (user_id, category, content, is_anonymous, created_at) VALUES (?, ?, ?, 1, ?)',
-    [ids.fern_masscomm, 'หาเพื่อน/หาคู่', 'เพิ่งลองเล่นสุ่มแชท Blind Chat ในนี้เมื่อกี้ สนุกกว่าที่คิดมากกก ได้คุยกับคนคณะอื่นแบบไม่ตัดสินจากหน้าตาก่อน ใครเหงาๆ คืนนี้เจอกันในคิวสุ่มแชทนะ 🎭💬', now]
-  );
-
-  await db.insert('INSERT INTO post_comments (post_id, user_id, content, created_at) VALUES (?, ?, ?, ?)', [p1, ids.fern_masscomm, 'ไปด้วยยย! เลิกคลาสตึก SBB 5 โมงพอดีเลย', now]);
-  await db.insert('INSERT INTO post_comments (post_id, user_id, content, created_at) VALUES (?, ?, ?, ?)', [p2, ids.guy_econ, 'ยินดีต้อนรับสู่ราม 2 ครับ! ของกินตลาดนัมเบอร์วันเยอะมาก 😂', now]);
-
-  // Seed sample report so Admin can immediately test the moderation queue
-  await db.insert(
-    `INSERT INTO reports (reporter_id, target_user_id, target_post_id, reason, details, status, created_at)
-     VALUES (?, ?, NULL, ?, ?, 'open', ?)`,
-    [ids.mind_humanities, ids.phum_eng, 'สแปม / รบกวน (ตัวอย่างสำหรับแอดมิน)', 'ตัวอย่างรายการแจ้งรายงาน เพื่อให้แอดมินทดลองกดจัดการหรือยกฟ้องได้ทันที', now]
-  );
-
-  // Seed welcome announcement
-  await db.insert(
-    `INSERT INTO announcements (admin_id, title, message, is_active, created_at)
-     VALUES (?, ?, ?, 1, ?)`,
-    [adminId, 'ยินดีต้อนรับสู่ RamMate ม.ราม!', 'กิจกรรม Blind Chat คืนนี้เปิดแล้ว กดสุ่มแชทและแต่งอวตาร์กันได้เลย หากพบพฤติกรรมไม่เหมาะสมกดปุ่มแจ้งแอดมินได้ตลอด 24 ชม.', now]
-  );
-
-  // Seed direct room for demo_ram
-  const rId = await db.insert(
-    `INSERT INTO rooms (type, user1_id, user2_id, is_revealed, status, created_at, updated_at)
-     VALUES ('direct', ?, ?, 1, 'active', ?, ?)`,
-    [ids.demo_ram, ids.mind_humanities, now, now]
-  );
-  await db.insert(
-    `INSERT INTO messages (room_id, sender_id, content, msg_type, created_at) VALUES (?, ?, ?, 'text', ?)`,
-    [rId, ids.mind_humanities, 'หวัดดีค่าา เห็นอยู่หัวหมากเหมือนกันเลย ลองเล่นสุ่มแชท Blind Chat หรือแต่งอวตาร์ดูได้เลยนะ 💛', now]
-  );
 }
 
 module.exports = {

@@ -83,25 +83,6 @@ router.post('/register', async (req, res) => {
       ]
     );
 
-    const welcomer = await db.get("SELECT id FROM users WHERE username = 'mind_humanities' AND is_banned = 0");
-    if (welcomer) {
-      const rId = await db.insert(
-        `INSERT INTO rooms (type, user1_id, user2_id, is_revealed, status, created_at, updated_at)
-         VALUES ('direct', ?, ?, 1, 'active', ?, ?)`,
-        [newUserId, welcomer.id, now, now]
-      );
-      await db.insert(
-        `INSERT INTO messages (room_id, sender_id, content, msg_type, created_at)
-         VALUES (?, ?, ?, 'text', ?)`,
-        [
-          rId,
-          welcomer.id,
-          `ยินดีต้อนรับสู่ RamMate นะคุณ ${cleanNick}! 🎉 ลองไปแต่งอวตาร์หรือกดเข้าโหมดสุ่มแชท Blind Chat เล่นดูได้เลย มีอะไรทักมาคุยกันได้น้า`,
-          now,
-        ]
-      );
-    }
-
     setSessionCookie(res, newUserId);
     const created = await getUserById(newUserId);
     return res.status(201).json({ user: sanitizeUser(created, { includePrivate: true }) });
@@ -140,23 +121,6 @@ router.post('/login', async (req, res) => {
     console.error('Login error:', err);
     return res.status(500).json({ error: 'เข้าสู่ระบบไม่สำเร็จ' });
   }
-});
-
-router.post('/demo', async (req, res) => {
-  const targetUsername = req.body?.asAdmin ? (process.env.ADMIN_USERNAME || 'admin') : 'demo_ram';
-  // Block 1-click admin demo login in strict production unless explicitly allowed
-  if (req.body?.asAdmin && process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_ADMIN !== 'true') {
-    return res.status(403).json({ error: 'กรุณาเข้าสู่ระบบแอดมินด้วยชื่อผู้ใช้และรหัสผ่านจริง' });
-  }
-  const demo = await db.get('SELECT * FROM users WHERE username = ?', [targetUsername]);
-  if (!demo) {
-    return res.status(404).json({ error: 'ไม่พบบัญชีทดลอง' });
-  }
-  if (demo.is_banned) {
-    return res.status(403).json({ error: 'บัญชีถูกระงับการใช้งาน' });
-  }
-  setSessionCookie(res, demo.id);
-  return res.json({ user: sanitizeUser(demo, { includePrivate: true }) });
 });
 
 router.post('/logout', (req, res) => {

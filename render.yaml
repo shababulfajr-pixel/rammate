@@ -19,10 +19,6 @@ services:
         value: admin@rammate.app
       - key: ADMIN_PASSWORD
         generateValue: true
-      - key: ALLOW_DEMO_ADMIN
-        value: "false"
-      - key: ENABLE_DEMO_PEERS
-        value: "true" # Flip to "false" in Render Dashboard once real students fill the Blind Chat queue
       - key: DATABASE_URL
         fromDatabase:
           name: rammate-db

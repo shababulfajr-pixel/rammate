@@ -1,6 +1,5 @@
 const { db, sanitizeUser, getUserById } = require('./db');
 
-const ENABLE_DEMO_PEERS = process.env.ENABLE_DEMO_PEERS !== 'false';
 const REDIS_CHANNEL = 'rammate:events';
 
 const CODENAME_PREFIXES = [
@@ -58,13 +57,13 @@ async function formatRoomForUser(room, currentUserId, onlineUserIds = new Set())
         avatar: partnerFull.avatar,
         is_verified: partnerFull.is_verified,
         is_hidden: true,
-        is_online: onlineUserIds.has(partnerFull.id) || partnerFull.is_demo_peer,
+        is_online: onlineUserIds.has(partnerFull.id),
       }
     : {
         ...partnerFull,
         codename: partnerCodename,
         is_hidden: false,
-        is_online: onlineUserIds.has(partnerFull.id) || partnerFull.is_demo_peer,
+        is_online: onlineUserIds.has(partnerFull.id),
       };
 
   return {
@@ -87,7 +86,7 @@ async function formatRoomForUser(room, currentUserId, onlineUserIds = new Set())
 class RealtimeHub {
   constructor() {
     this.clients = new Map(); // userId -> Set<WebSocket>
-    this.blindQueue = new Map(); // userId -> { userId, mode, campus, joinedAt, timer }
+    this.blindQueue = new Map(); // userId -> { userId, mode, campus, joinedAt }
     this.redisPub = null;
     this.redisSub = null;
     this.redisEnabled = false;
@@ -123,7 +122,6 @@ class RealtimeHub {
   }
 
   startTimers(wss) {
-    // Heartbeat every 30s to clean zombie mobile sockets (critical for 5,000+ connections)
     this.heartbeatTimer = setInterval(() => {
       wss.clients.forEach((ws) => {
         if (ws.isAlive === false) return ws.terminate();
@@ -132,25 +130,20 @@ class RealtimeHub {
       });
     }, 30000);
 
-    // Throttled presence broadcast every 4s (prevents O(N^2) broadcast storm at 5,000+ users)
     this.presenceTimer = setInterval(() => {
       if (!this.presenceDirty) return;
       this.presenceDirty = false;
-      const payload = {
+      this.deliverLocalAll({
         type: 'presence',
         online_count: this.getOnlineCount(),
         queue_count: this.blindQueue.size,
-      };
-      this.deliverLocalAll(payload);
+      });
     }, 4000);
   }
 
   async shutdown() {
     clearInterval(this.heartbeatTimer);
     clearInterval(this.presenceTimer);
-    for (const entry of this.blindQueue.values()) {
-      if (entry.timer) clearTimeout(entry.timer);
-    }
     this.blindQueue.clear();
     if (this.redisPub) await this.redisPub.quit().catch(() => {});
     if (this.redisSub) await this.redisSub.quit().catch(() => {});
@@ -176,7 +169,6 @@ class RealtimeHub {
     this.clients.get(uid).add(ws);
     this.presenceDirty = true;
 
-    // Immediately inform the newly connected client of current presence
     if (ws.readyState === 1) {
       ws.send(
         JSON.stringify({
@@ -257,11 +249,11 @@ class RealtimeHub {
     }
   }
 
+  // Real users only — no bots!
   async joinBlindQueue(userId, { mode = 'all', campus = 'all' } = {}) {
     const uid = Number(userId);
     this.leaveBlindQueue(uid);
 
-    // 1. Always match with another real online human first (excluding blocked pairs!)
     for (const [otherId, entry] of this.blindQueue.entries()) {
       if (otherId === uid) continue;
       const modeOk = mode === 'all' || entry.mode === 'all' || mode === entry.mode;
@@ -271,44 +263,18 @@ class RealtimeHub {
 
       this.leaveBlindQueue(otherId);
       const room = await this.createBlindRoom(uid, otherId, mode === 'all' ? entry.mode : mode);
-      await this.notifyBlindMatch(room, false);
+      await this.notifyBlindMatch(room);
       return { status: 'matched', roomId: room.id };
     }
 
-    // 2. Enter queue; optionally fallback to demo RU peer only if ENABLE_DEMO_PEERS is true
-    let timer = null;
-    if (ENABLE_DEMO_PEERS) {
-      timer = setTimeout(async () => {
-        if (!this.blindQueue.has(uid)) return;
-        this.blindQueue.delete(uid);
-        this.presenceDirty = true;
-        try {
-          const room = await this.matchWithDemoPeer(uid, { mode, campus });
-          if (room) {
-            await this.notifyBlindMatch(room, true);
-          } else {
-            this.sendToUser(uid, {
-              type: 'blind_timeout',
-              message: 'ยังไม่มีคู่สุ่มว่างในขณะนี้ ลองกดสุ่มใหม่อีกครั้งนะ',
-            });
-          }
-        } catch (err) {
-          console.error('Demo match error:', err);
-        }
-      }, 2400);
-    }
-
-    this.blindQueue.set(uid, { userId: uid, mode, campus, joinedAt: Date.now(), timer });
+    this.blindQueue.set(uid, { userId: uid, mode, campus, joinedAt: Date.now() });
     this.presenceDirty = true;
     return { status: 'queued', queue_count: this.blindQueue.size };
   }
 
   leaveBlindQueue(userId) {
     const uid = Number(userId);
-    const entry = this.blindQueue.get(uid);
-    if (entry) {
-      if (entry.timer) clearTimeout(entry.timer);
-      this.blindQueue.delete(uid);
+    if (this.blindQueue.delete(uid)) {
       this.presenceDirty = true;
     }
   }
@@ -339,37 +305,7 @@ class RealtimeHub {
     return db.get('SELECT * FROM rooms WHERE id = ?', [roomId]);
   }
 
-  async matchWithDemoPeer(userId, { mode, campus }) {
-    const peers = await db.all('SELECT * FROM users WHERE is_demo_peer = 1 AND is_banned = 0 AND id != ?', [userId]);
-    if (!peers.length) return null;
-
-    const activeRows = await db.all(
-      `SELECT CASE WHEN user1_id = ? THEN user2_id ELSE user1_id END as pid
-       FROM rooms WHERE type = 'blind' AND is_revealed = 0 AND status = 'active' AND (user1_id = ? OR user2_id = ?)`,
-      [userId, userId, userId]
-    );
-    const activeSet = new Set(activeRows.map((r) => Number(r.pid)));
-
-    const unblocked = [];
-    for (const p of peers) {
-      if (!(await isBlockedPair(userId, p.id))) unblocked.push(p);
-    }
-    if (!unblocked.length) return null;
-
-    let candidates = unblocked.filter((p) => !activeSet.has(Number(p.id)));
-    if (!candidates.length) candidates = unblocked;
-
-    const scored = candidates.map((p) => {
-      let score = Math.random() * 2;
-      if (campus !== 'all' && p.campus === campus) score += 4;
-      if (mode !== 'all' && (p.intent === mode || p.intent === 'all')) score += 3;
-      return { peer: p, score };
-    });
-    scored.sort((a, b) => b.score - a.score);
-    return this.createBlindRoom(userId, Number(scored[0].peer.id), mode);
-  }
-
-  async notifyBlindMatch(room, isDemoPeer = false) {
+  async notifyBlindMatch(room) {
     const online = this.getOnlineUserIds();
     this.sendToUser(room.user1_id, {
       type: 'blind_matched',
@@ -379,16 +315,6 @@ class RealtimeHub {
       type: 'blind_matched',
       room: await formatRoomForUser(room, room.user2_id, online),
     });
-
-    if (isDemoPeer) {
-      const peer = await getUserById(room.user2_id);
-      const openers = [
-        `เฮลโหลลล! ได้จับคู่กันแล้ว อวตาร์น่ารักดีนะ อยู่${peer.campus === 'บางนา' ? 'บางนาหรือหัวหมาก' : 'หัวหมากหรือบางนา'}เหรอ? 😊`,
-        'หวัดดีค่า/ครับ! มาสุ่มแชทเจอเด็ก ม.ราม ด้วยกัน 555 ปกติเข้าม.บ่อยไหม?',
-        'เย่ เจอคู่คุยแล้ว! ลองทายดูไหมว่าเราอยู่คณะอะไร ใบ้ให้ว่าช่วงสอบอยู่หอสมุดแทบทั้งวัน 😂',
-      ];
-      this.scheduleDemoPeerReply(room.id, room.user2_id, room.user1_id, openers[Math.floor(Math.random() * openers.length)], 1200);
-    }
   }
 
   async emitMessage(room, message) {
@@ -422,95 +348,6 @@ class RealtimeHub {
       });
     }
   }
-
-  scheduleDemoPeerReply(roomId, peerId, targetUserId, replyText, delayMs = 1200) {
-    setTimeout(() => {
-      this.sendToUser(targetUserId, { type: 'typing', room_id: Number(roomId), user_id: Number(peerId), is_typing: true });
-    }, 350);
-
-    setTimeout(async () => {
-      try {
-        this.sendToUser(targetUserId, { type: 'typing', room_id: Number(roomId), user_id: Number(peerId), is_typing: false });
-        const currentRoom = await db.get('SELECT * FROM rooms WHERE id = ?', [roomId]);
-        if (!currentRoom || currentRoom.status !== 'active') return;
-
-        const now = new Date().toISOString();
-        const msgId = await db.insert(
-          "INSERT INTO messages (room_id, sender_id, content, msg_type, created_at) VALUES (?, ?, ?, 'text', ?)",
-          [roomId, peerId, replyText, now]
-        );
-        await db.run('UPDATE rooms SET updated_at = ? WHERE id = ?', [now, roomId]);
-        const savedMsg = await db.get('SELECT * FROM messages WHERE id = ?', [msgId]);
-        const updatedRoom = await db.get('SELECT * FROM rooms WHERE id = ?', [roomId]);
-        await this.emitMessage(updatedRoom, savedMsg);
-      } catch (err) {
-        console.error('Demo reply error:', err);
-      }
-    }, delayMs);
-  }
-
-  async maybeTriggerDemoReply(room, senderId, content, msgType) {
-    const partnerId = Number(room.user1_id) === Number(senderId) ? Number(room.user2_id) : Number(room.user1_id);
-    const partner = await getUserById(partnerId);
-    if (!partner || !partner.is_demo_peer) return;
-    const reply = generateDemoReply(partner, room, content, msgType);
-    this.scheduleDemoPeerReply(room.id, partnerId, senderId, reply, 1000 + Math.floor(Math.random() * 800));
-  }
-
-  async maybeTriggerDemoReveal(room, requesterId) {
-    const partnerId = Number(room.user1_id) === Number(requesterId) ? Number(room.user2_id) : Number(room.user1_id);
-    const partner = await getUserById(partnerId);
-    if (!partner || !partner.is_demo_peer) return;
-
-    setTimeout(async () => {
-      try {
-        const latest = await db.get('SELECT * FROM rooms WHERE id = ?', [room.id]);
-        if (!latest || latest.is_revealed) return;
-        const now = new Date().toISOString();
-        const isPartnerUser1 = Number(latest.user1_id) === partnerId;
-        await db.run(
-          `UPDATE rooms SET ${isPartnerUser1 ? 'user1_revealed = 1' : 'user2_revealed = 1'}, is_revealed = 1, updated_at = ? WHERE id = ?`,
-          [now, room.id]
-        );
-        const sysId = await db.insert(
-          "INSERT INTO messages (room_id, sender_id, content, msg_type, created_at) VALUES (?, ?, ?, 'system', ?)",
-          [room.id, partnerId, `ปลดล็อกโปรไฟล์สำเร็จ! ทั้งคู่ตกลงเปิดเผยตัวตนแล้ว — ยินดีที่ได้รู้จัก ${partner.nickname} (${partner.faculty}) 🎉`, now]
-        );
-        const updatedRoom = await db.get('SELECT * FROM rooms WHERE id = ?', [room.id]);
-        const sysMsg = await db.get('SELECT * FROM messages WHERE id = ?', [sysId]);
-        await this.emitMessage(updatedRoom, sysMsg);
-        await this.emitRoomUpdate(updatedRoom, 'profile_revealed');
-        this.scheduleDemoPeerReply(room.id, partnerId, requesterId, `เปิดโปรไฟล์แล้วน้าา เราชื่อ${partner.nickname} อยู่${partner.faculty} ${partner.campus} ยินดีที่ได้รู้จักอย่างเป็นทางการเลย! ✨`, 1000);
-      } catch (err) {
-        console.error('Demo reveal error:', err);
-      }
-    }, 1100);
-  }
-}
-
-function generateDemoReply(peer, room, content, msgType) {
-  const lower = (content || '').toLowerCase();
-  const isLocked = room.type === 'blind' && !room.is_revealed;
-  if (msgType === 'sticker') return 'สติกเกอร์อวตาร์น่ารักมากก 555 ชุดเข้ากันสุดๆ ✨';
-  if (lower.includes('ชื่อ') || lower.includes('คณะ') || lower.includes('ใคร')) {
-    return isLocked
-      ? 'อุ๊บส์ ยังอยู่ในโหมด Blind Chat อยู่เลย กดปุ่ม "ขอเปิดโปรไฟล์" ข้างบนมาสิ เดี๋ยวเรากดตกลงให้ 🤭'
-      : `เราชื่อ${peer.nickname} เรียน${peer.faculty} วิทยาเขต${peer.campus} ค่า/ครับ แล้วเธออยู่คณะอะไรเหรอ?`;
-  }
-  if (lower.includes('กิน') || lower.includes('หมาล่า') || lower.includes('คาเฟ่') || lower.includes('ร้าน')) {
-    return peer.campus === 'บางนา'
-      ? 'แถวราม 2 ตลาดนัมเบอร์วันของกินเยอะมาก เราชอบชาไข่มุกกับหมูกระทะหลังเลิกเรียน เธอชอบกินแนวไหน?'
-      : 'หน้าม.รามกับซอยราม 24 ของอร่อยเพียบเลย! เราชอบหมาล่ากับคาเฟ่นั่งอ่านหนังสือแถวหลังราม ไว้ไปลองกันนะ 🍜';
-  }
-  if (lower.includes('สอบ') || lower.includes('ติว') || lower.includes('เรียน') || lower.includes('ตึก')) {
-    return 'ช่วงใกล้สอบนี่ชีวิตติดชีทหน้ารามกับหอสมุดสุดๆ 555 เทอมนี้ลงกี่หน่วยกิตเหรอ มาสู้สอบไปด้วยกันนะ 📚';
-  }
-  const generic = [
-    'จริงเหรอ 555 คุยสนุกดีนะเนี่ย ปกติเวลาว่างชอบทำอะไรเหรอ?',
-    isLocked ? 'คุยกันถูกคอดีจัง ถ้าพร้อมเมื่อไหร่กด "ขอเปิดโปรไฟล์" ข้างบนได้เลยนะ อยากเห็นโปรไฟล์เต็มๆ แล้ว 🎭✨' : 'คุยเพลินมากเลย ไว้เจอกันที่ม.หรือนัดอ่านหนังสือด้วยกันนะ ✨',
-    'เอ้อ น่าสนใจมาก ชอบฟังเพลงหรือดูหนังแนวไหนอะ เผื่อแนวเดียวกัน 🎧🎬',
-  ];
-  return generic[Math.floor(Math.random() * generic.length)];
 }
 
 const hub = new RealtimeHub();
@@ -519,5 +356,4 @@ module.exports = {
   hub,
   formatRoomForUser,
   isBlockedPair,
-  generateDemoReply,
 };

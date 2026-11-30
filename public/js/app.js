@@ -917,29 +917,6 @@
       }
     });
 
-    // Demo student login
-    $('btn-demo-login').addEventListener('click', async () => {
-      try {
-        const { user } = await window.RamAPI.post('/api/auth/demo', {});
-        showToast(`เข้าสู่ระบบบัญชีทดลอง (${user.nickname}) แล้ว!`, 'success');
-        onAuthenticated(user);
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
-    // Demo admin login
-    $('btn-demo-admin')?.addEventListener('click', async () => {
-      try {
-        const { user } = await window.RamAPI.post('/api/auth/demo', { asAdmin: true });
-        showToast('เข้าสู่ระบบแอดมิน RamMate แล้ว 🛡️', 'success');
-        await onAuthenticated(user);
-        switchView('admin');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
     $('btn-dismiss-announcement')?.addEventListener('click', () => {
       $('announcement-banner').classList.add('hidden');
     });
