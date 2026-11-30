@@ -36,10 +36,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=3" />
+  <link rel="stylesheet" href="/css/styles.css?v=4" />
 </head>
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="msg-popup-container" class="msg-popup-container" aria-live="assertive"></div>
 
   <!-- AUTH VIEW -->
   <section id="auth-view" class="auth-screen hidden" aria-label="เข้าสู่ระบบและสมัครสมาชิก">
@@ -266,9 +267,14 @@
                 <h1 class="pane-title">ข้อความ</h1>
                 <p class="pane-sub">แชทส่วนตัว &amp; ห้องสุ่ม Blind Chat</p>
               </div>
-              <button type="button" id="btn-quick-blind" class="btn btn-gold btn-sm">
-                🎭 สุ่มแชท
-              </button>
+              <div class="pane-header-actions">
+                <button type="button" id="btn-notif-toggle" class="btn-icon-ghost" title="เปิดการแจ้งเตือนข้อความเด้ง" aria-label="เปิดการแจ้งเตือน">
+                  🔔
+                </button>
+                <button type="button" id="btn-quick-blind" class="btn btn-gold btn-sm">
+                  🎭 สุ่มแชท
+                </button>
+              </div>
             </header>
 
             <div class="chat-filter-pills">
@@ -769,7 +775,7 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="เมนูมือถือ">
-      <button type="button" class="mnav-item active" data-view="chat"><span>💬</span><small>แชท</small></button>
+      <button type="button" class="mnav-item active" data-view="chat"><span>💬</span><small>แชท</small><span id="mnav-chat-badge" class="mnav-badge hidden">0</span></button>
       <button type="button" class="mnav-item" data-view="blind"><span>🎭</span><small>สุ่มแชท</small></button>
       <button type="button" class="mnav-item" data-view="discover"><span>✨</span><small>หาเพื่อน</small></button>
       <button type="button" class="mnav-item" data-view="community"><span>🏛️</span><small>คอมมู</small></button>
@@ -815,6 +821,6 @@
   <script src="/js/avatar.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>
-  <script src="/js/app.js?v=3"></script>
+  <script src="/js/app.js?v=4"></script>
 </body>
 </html>

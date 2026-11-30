@@ -81,7 +81,12 @@
     profileInterests: [],
     typingTimer: null,
     partnerTypingTimer: null,
+    unreadByRoom: {},
+    soundEnabled: true,
+    baseTitle: document.title,
   };
+
+  let audioCtx = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -112,6 +117,120 @@
       el.style.transition = 'all 0.2s ease';
       setTimeout(() => el.remove(), 220);
     }, 3200);
+  }
+
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playMessageChime() {
+    if (!state.soundEnabled) return;
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const playNote = (freq, start, dur, vol) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      playNote(880, now, 0.14, 0.08);
+      playNote(1174.66, now + 0.09, 0.18, 0.07);
+    } catch {}
+  }
+
+  function showMessagePopup(room, previewText) {
+    const container = $('msg-popup-container');
+    if (!container || !room) return;
+    // Keep at most 2 pop-ups stacked
+    while (container.children.length >= 2) {
+      container.firstElementChild.remove();
+    }
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'msg-popup';
+    card.innerHTML = `
+      <div class="avatar-slot sm">${window.RamAvatar.renderSVG(room.partner.avatar)}</div>
+      <div class="msg-popup-body">
+        <div class="msg-popup-head">
+          <span class="msg-popup-name">${escapeHTML(room.partner.nickname)}</span>
+          <span class="msg-popup-tag">${room.is_blind_locked ? '🎭 Blind' : '💬 แชทใหม่'}</span>
+        </div>
+        <div class="msg-popup-text">${escapeHTML(previewText)}</div>
+      </div>
+    `;
+
+    const dismiss = () => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-10px)';
+      card.style.transition = 'all 0.18s ease';
+      setTimeout(() => card.remove(), 200);
+    };
+
+    const timer = setTimeout(dismiss, 4500);
+    card.addEventListener('click', async () => {
+      clearTimeout(timer);
+      card.remove();
+      switchView('chat');
+      await openRoom(room.id);
+    });
+
+    container.appendChild(card);
+  }
+
+  function notifyIncomingMessage(room, message) {
+    if (!room || !message || !state.user) return;
+    if (message.sender_id === state.user.id || message.msg_type === 'system') return;
+
+    const preview =
+      message.msg_type === 'sticker' ? 'ส่งสติกเกอร์อวตาร์ ✨' : message.content;
+
+    const isMobile = window.innerWidth <= 820;
+    const threadVisibleOnMobile = document.querySelector('.chat-workspace')?.classList.contains('thread-open');
+    const isViewingThisRoom =
+      !document.hidden &&
+      state.currentView === 'chat' &&
+      state.activeRoomId === room.id &&
+      (!isMobile || threadVisibleOnMobile);
+
+    playMessageChime();
+
+    if (!isViewingThisRoom) {
+      state.unreadByRoom[room.id] = (state.unreadByRoom[room.id] || 0) + 1;
+      updateChatBadge();
+      renderRoomList();
+      showMessagePopup(room, preview);
+    }
+
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(`${room.partner.nickname} • RamMate`, {
+          body: preview,
+          tag: `rammate-room-${room.id}`,
+        });
+        n.onclick = () => {
+          window.focus();
+          switchView('chat');
+          openRoom(room.id);
+          n.close();
+        };
+      } catch {}
+    }
   }
 
   function populateFacultySelects() {
@@ -167,6 +286,7 @@
   function showAuthScreen() {
     state.user = null;
     window.RamAPI.ws.disconnect();
+    document.body.classList.remove('in-app', 'keyboard-open');
     $('app-shell').classList.add('hidden');
     $('auth-view').classList.remove('hidden');
   }
@@ -198,6 +318,8 @@
 
     $('auth-view').classList.add('hidden');
     $('app-shell').classList.remove('hidden');
+    document.body.classList.add('in-app');
+    if (typeof window.__syncRamViewport === 'function') window.__syncRamViewport();
 
     const isAdmin = user.role === 'admin';
     $('nav-admin').classList.toggle('hidden', !isAdmin);
@@ -269,14 +391,27 @@
   }
 
   function updateChatBadge() {
+    const unreadTotal = Object.values(state.unreadByRoom).reduce((s, n) => s + (Number(n) || 0), 0);
     const blindCount = state.rooms.filter((r) => r.is_blind_locked).length;
+    const displayNum = unreadTotal > 0 ? unreadTotal : blindCount;
+
     const badge = $('nav-chat-badge');
-    if (blindCount > 0) {
-      badge.textContent = String(blindCount);
+    const mBadge = $('mnav-chat-badge');
+    if (displayNum > 0) {
+      badge.textContent = String(displayNum > 99 ? '99+' : displayNum);
       badge.classList.remove('hidden');
     } else {
       badge.classList.add('hidden');
     }
+    if (mBadge) {
+      if (unreadTotal > 0) {
+        mBadge.textContent = String(unreadTotal > 99 ? '99+' : unreadTotal);
+        mBadge.classList.remove('hidden');
+      } else {
+        mBadge.classList.add('hidden');
+      }
+    }
+    document.title = unreadTotal > 0 ? `(${unreadTotal}) ข้อความใหม่ • RamMate` : state.baseTitle;
   }
 
   function renderRoomList() {
@@ -298,6 +433,7 @@
     listEl.innerHTML = filtered
       .map((r) => {
         const isActive = r.id === state.activeRoomId;
+        const unread = Number(state.unreadByRoom[r.id] || 0);
         const preview = r.last_message
           ? r.last_message.msg_type === 'sticker'
             ? 'ส่งสติกเกอร์อวตาร์ ✨'
@@ -325,6 +461,7 @@
               <div class="room-preview-row">
                 ${miniBadge}
                 <span class="room-preview">${escapeHTML(preview)}</span>
+                ${unread > 0 ? `<span class="room-unread-badge">${unread > 99 ? '99+' : unread}</span>` : ''}
               </div>
             </div>
           </button>
@@ -339,6 +476,9 @@
       state.activeRoomId = room.id;
       state.activeRoom = room;
       state.messages = messages;
+      if (state.unreadByRoom[room.id]) {
+        delete state.unreadByRoom[room.id];
+      }
 
       // Update local rooms cache
       const idx = state.rooms.findIndex((r) => r.id === room.id);
@@ -351,9 +491,10 @@
       $('typing-indicator').classList.add('hidden');
 
       renderRoomList();
+      updateChatBadge();
       renderActiveRoomHeader();
       renderMessages();
-      $('chat-input').focus();
+      if (window.innerWidth > 820) $('chat-input').focus();
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -791,7 +932,8 @@
       $('btn-start-blind-queue').classList.remove('hidden');
       $('blind-mystery-ring').classList.remove('searching');
 
-      showToast(`จับคู่ Blind Chat สำเร็จ! พบกับ ${data.room.partner.nickname} 🎭`, 'gold');
+      playMessageChime();
+      showMessagePopup(data.room, 'จับคู่สุ่มแชท Blind Chat สำเร็จ! แตะเพื่อเริ่มคุย 🎭');
       switchView('chat');
       await openRoom(data.room.id);
     });
@@ -803,9 +945,7 @@
 
     window.RamAPI.ws.on('new_message', (data) => {
       appendMessageIfNew(data.room, data.message);
-      if (state.currentView !== 'chat' && data.message.sender_id !== state.user?.id && data.message.msg_type !== 'system') {
-        showToast(`ข้อความใหม่จาก ${data.room.partner.nickname}`, 'gold');
-      }
+      notifyIncomingMessage(data.room, data.message);
     });
 
     window.RamAPI.ws.on('typing', (data) => {
@@ -1312,21 +1452,83 @@
       if (e.target === $('profile-modal')) $('profile-modal').classList.add('hidden');
     });
 
-    // Keep chat input & latest messages visible when virtual keyboard opens on mobile/iPad
+    // Unlock gentle notification sound on first user gesture
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+    // Notification bell toggle (Browser Notifications + Sound)
+    const updateNotifBtn = () => {
+      const btn = $('btn-notif-toggle');
+      if (!btn) return;
+      const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+      btn.textContent = state.soundEnabled ? '🔔' : '🔕';
+      btn.title =
+        perm === 'granted'
+          ? state.soundEnabled
+            ? 'เปิดเสียงและแจ้งเตือนเด้งอยู่ (แตะเพื่อปิดเสียง)'
+            : 'ปิดเสียงอยู่ (แตะเพื่อเปิดเสียง)'
+          : 'แตะเพื่อเปิดแจ้งเตือนข้อความเด้ง';
+    };
+    updateNotifBtn();
+    $('btn-notif-toggle')?.addEventListener('click', async () => {
+      unlockAudio();
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          const res = await Notification.requestPermission();
+          if (res === 'granted') {
+            state.soundEnabled = true;
+            playMessageChime();
+            showToast('เปิดการแจ้งเตือนข้อความเด้งเรียบร้อย 🔔', 'success');
+            updateNotifBtn();
+            return;
+          }
+        } catch {}
+      }
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) playMessageChime();
+      showToast(state.soundEnabled ? 'เปิดเสียงและแจ้งเตือนข้อความเด้งแล้ว 🔔' : 'ปิดเสียงแจ้งเตือนแล้ว 🔕');
+      updateNotifBtn();
+    });
+
+    // Strict visualViewport lock: prevents top/bottom headers from ever scrolling or drifting on iOS/iPadOS/Android
     const scrollFeedToBottom = () => {
       const feed = $('message-feed');
       if (feed) feed.scrollTop = feed.scrollHeight;
     };
-    $('chat-input')?.addEventListener('focus', () => {
-      setTimeout(scrollFeedToBottom, 220);
-    });
+
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const h = vv ? Math.round(vv.height) : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${h}px`);
+
+      const isKeyboard = vv ? window.innerHeight - vv.height > 120 : false;
+      document.body.classList.toggle('keyboard-open', isKeyboard);
+
+      if (document.body.classList.contains('in-app')) {
+        window.scrollTo(0, 0);
+      }
+      if (state.currentView === 'chat' && state.activeRoomId) {
+        scrollFeedToBottom();
+      }
+    };
+    window.__syncRamViewport = syncViewport;
+
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => {
-        if (state.currentView === 'chat' && state.activeRoomId) {
-          scrollFeedToBottom();
+      window.visualViewport.addEventListener('resize', syncViewport);
+      window.visualViewport.addEventListener('scroll', () => {
+        if (document.body.classList.contains('in-app')) {
+          window.scrollTo(0, 0);
         }
       });
     }
+    $('chat-input')?.addEventListener('focus', () => {
+      setTimeout(syncViewport, 120);
+      setTimeout(syncViewport, 320);
+    });
+    $('chat-input')?.addEventListener('blur', () => {
+      setTimeout(syncViewport, 120);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', bootstrap);
