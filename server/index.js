@@ -4,6 +4,7 @@ const { WebSocketServer } = require('ws');
 
 const { app } = require('./app');
 const { initDatabase, getUserById, db, DB_ENGINE } = require('./db');
+const { initPush } = require('./push');
 const { COOKIE_NAME, verifySession, parseCookiesFromHeader } = require('./auth');
 const { hub } = require('./realtime');
 
@@ -87,6 +88,7 @@ wss.on('connection', async (ws, req) => {
 
 async function start() {
   await initDatabase();
+  await initPush();
   await hub.initRedis();
   hub.startTimers(wss);
 

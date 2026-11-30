@@ -1,4 +1,5 @@
 const { db, sanitizeUser, getUserById } = require('./db');
+const { sendPushToUser } = require('./push');
 
 const REDIS_CHANNEL = 'rammate:events';
 
@@ -24,6 +25,16 @@ function randomCodename() {
 async function isBlockedPair(u1, u2) {
   const row = await db.get(
     'SELECT 1 as ok FROM blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?) LIMIT 1',
+    [u1, u2, u2, u1]
+  );
+  return Boolean(row);
+}
+
+async function hasMatchedBefore(u1, u2) {
+  const row = await db.get(
+    `SELECT 1 as ok FROM rooms
+     WHERE (user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?)
+     LIMIT 1`,
     [u1, u2, u2, u1]
   );
   return Boolean(row);
@@ -249,7 +260,7 @@ class RealtimeHub {
     }
   }
 
-  // Real users only — no bots!
+  // Real users only — no bots and NO repeat matches!
   async joinBlindQueue(userId, { mode = 'all', campus = 'all' } = {}) {
     const uid = Number(userId);
     this.leaveBlindQueue(uid);
@@ -260,6 +271,7 @@ class RealtimeHub {
       const campusOk = campus === 'all' || entry.campus === 'all' || campus === entry.campus;
       if (!modeOk || !campusOk) continue;
       if (await isBlockedPair(uid, otherId)) continue;
+      if (await hasMatchedBefore(uid, otherId)) continue;
 
       this.leaveBlindQueue(otherId);
       const room = await this.createBlindRoom(uid, otherId, mode === 'all' ? entry.mode : mode);
@@ -307,13 +319,25 @@ class RealtimeHub {
 
   async notifyBlindMatch(room) {
     const online = this.getOnlineUserIds();
-    this.sendToUser(room.user1_id, {
-      type: 'blind_matched',
-      room: await formatRoomForUser(room, room.user1_id, online),
+    const r1 = await formatRoomForUser(room, room.user1_id, online);
+    const r2 = await formatRoomForUser(room, room.user2_id, online);
+
+    this.sendToUser(room.user1_id, { type: 'blind_matched', room: r1 });
+    this.sendToUser(room.user2_id, { type: 'blind_matched', room: r2 });
+
+    sendPushToUser(room.user1_id, {
+      title: '🎭 จับคู่ Blind Chat สำเร็จ!',
+      body: `พบกับ ${r1.partner.nickname} แตะเพื่อเริ่มแชทเลย`,
+      url: `/?room=${room.id}`,
+      tag: `rammate-room-${room.id}`,
+      roomId: room.id,
     });
-    this.sendToUser(room.user2_id, {
-      type: 'blind_matched',
-      room: await formatRoomForUser(room, room.user2_id, online),
+    sendPushToUser(room.user2_id, {
+      title: '🎭 จับคู่ Blind Chat สำเร็จ!',
+      body: `พบกับ ${r2.partner.nickname} แตะเพื่อเริ่มแชทเลย`,
+      url: `/?room=${room.id}`,
+      tag: `rammate-room-${room.id}`,
+      roomId: room.id,
     });
   }
 
@@ -356,4 +380,5 @@ module.exports = {
   hub,
   formatRoomForUser,
   isBlockedPair,
+  hasMatchedBefore,
 };

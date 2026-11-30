@@ -1455,39 +1455,147 @@
     // Unlock gentle notification sound on first user gesture
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Notification bell toggle (Browser Notifications + Sound)
-    const updateNotifBtn = () => {
-      const btn = $('btn-notif-toggle');
-      if (!btn) return;
-      const perm = 'Notification' in window ? Notification.permission : 'unsupported';
-      btn.textContent = state.soundEnabled ? '🔔' : '🔕';
-      btn.title =
-        perm === 'granted'
-          ? state.soundEnabled
-            ? 'เปิดเสียงและแจ้งเตือนเด้งอยู่ (แตะเพื่อปิดเสียง)'
-            : 'ปิดเสียงอยู่ (แตะเพื่อเปิดเสียง)'
-          : 'แตะเพื่อเปิดแจ้งเตือนข้อความเด้ง';
-    };
-    updateNotifBtn();
-    $('btn-notif-toggle')?.addEventListener('click', async () => {
-      unlockAudio();
-      if ('Notification' in window && Notification.permission === 'default') {
-        try {
-          const res = await Notification.requestPermission();
-          if (res === 'granted') {
-            state.soundEnabled = true;
-            playMessageChime();
-            showToast('เปิดการแจ้งเตือนข้อความเด้งเรียบร้อย 🔔', 'success');
-            updateNotifBtn();
-            return;
+    // Service Worker & Real Mobile Push Notification setup (Android Chrome & iOS 16.4+ PWA)
+    let swRegistration = null;
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return null;
+      try {
+        swRegistration = await navigator.serviceWorker.register('/sw.js');
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data?.type === 'open_room' && event.data.roomId) {
+            switchView('chat');
+            openRoom(Number(event.data.roomId));
           }
+        });
+        return swRegistration;
+      } catch (err) {
+        console.warn('SW register failed:', err);
+        return null;
+      }
+    }
+    registerServiceWorker();
+
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isStandalonePWA() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function showIOSInstallModal() {
+      $('modal-body').innerHTML = `
+        <div class="modal-profile-center" style="text-align:left;align-items:stretch;">
+          <h2 style="margin:0 0 6px;font-size:18px;">📱 วิธีเปิดแจ้งเตือนมือถือบน iPhone / iPad</h2>
+          <p style="font-size:13.5px;color:var(--ink-secondary);">ระบบ iOS/iPadOS รองรับแจ้งเตือนเด้งขึ้นจอมือถือเมื่อเพิ่ม RamMate ไว้ที่หน้าจอโฮมครับ ทำตาม 3 ขั้นตอนสั้นๆ นี้เลย:</p>
+          <ol style="margin:6px 0 10px 18px;padding:0;font-size:13.5px;display:flex;flex-direction:column;gap:8px;">
+            <li>แตะปุ่ม <strong>แชร์ (⬆️)</strong> ที่แถบเครื่องมือ Safari</li>
+            <li>เลื่อนลงแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> → กด <strong>เพิ่ม</strong></li>
+            <li>เปิดแอป <strong>RamMate</strong> จากไอคอนบนหน้าจอโฮม แล้วแตะปุ่ม <strong>🔔 เปิดแจ้งเตือนมือถือ</strong> อีกครั้ง!</li>
+          </ol>
+          <p style="font-size:12.5px;color:var(--ink-muted);">หลังจากนั้นเมื่อเพื่อนส่งแชทหรือจับคู่ Blind Chat จะมีแจ้งเตือนเด้งขึ้นจอมือถือเหมือนแอปจริงแม้พับจออยู่ครับ 🔔</p>
+        </div>
+      `;
+      $('profile-modal').classList.remove('hidden');
+    }
+
+    async function subscribeMobilePush(sendTest = true) {
+      unlockAudio();
+      if (isIOSDevice() && !isStandalonePWA()) {
+        showIOSInstallModal();
+        return false;
+      }
+      if (!('Notification' in window) || !('PushManager' in window)) {
+        showToast('เบราว์เซอร์นี้ยังไม่รองรับ Mobile Push — แต่เสียงและแถบเด้งในแอปยังทำงานปกติครับ', 'gold');
+        return false;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('กรุณากดอนุญาต (Allow) การแจ้งเตือนในการตั้งค่าเบราว์เซอร์', 'error');
+          return false;
+        }
+        const reg = swRegistration || (await registerServiceWorker());
+        if (!reg) {
+          showToast('ไม่สามารถลงทะเบียน Service Worker ได้', 'error');
+          return false;
+        }
+        const readyReg = await navigator.serviceWorker.ready;
+        let sub = await readyReg.pushManager.getSubscription();
+        if (!sub) {
+          const { publicKey } = await window.RamAPI.get('/api/push/vapid-key');
+          sub = await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey),
+          });
+        }
+        await window.RamAPI.post('/api/push/subscribe', { subscription: sub.toJSON() });
+        state.soundEnabled = true;
+        playMessageChime();
+        updateNotifBtn(true);
+        showToast('เปิดแจ้งเตือนผ่านมือถือเรียบร้อย! 🔔', 'success');
+        if (sendTest) {
+          await window.RamAPI.post('/api/push/test', {}).catch(() => {});
+        }
+        return true;
+      } catch (err) {
+        showToast(err.message || 'เปิดแจ้งเตือนมือถือไม่สำเร็จ', 'error');
+        return false;
+      }
+    }
+
+    const updateNotifBtn = async (forceSubscribed = false) => {
+      const btn = $('btn-notif-toggle');
+      const profBtn = $('btn-profile-push');
+      const profStatus = $('prof-push-status');
+      let subscribed = forceSubscribed;
+      if (!subscribed && 'serviceWorker' in navigator && 'PushManager' in window) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+          const sub = reg ? await reg.pushManager.getSubscription() : null;
+          subscribed = Boolean(sub);
         } catch {}
       }
-      state.soundEnabled = !state.soundEnabled;
-      if (state.soundEnabled) playMessageChime();
-      showToast(state.soundEnabled ? 'เปิดเสียงและแจ้งเตือนข้อความเด้งแล้ว 🔔' : 'ปิดเสียงแจ้งเตือนแล้ว 🔕');
-      updateNotifBtn();
-    });
+      if (btn) {
+        btn.textContent = subscribed ? '🔔' : '🔕';
+        btn.title = subscribed ? 'เปิดแจ้งเตือนมือถืออยู่ (แตะเพื่อทดสอบแจ้งเตือน)' : 'แตะเพื่อเปิดแจ้งเตือนผ่านมือถือ';
+      }
+      if (profBtn) {
+        profBtn.textContent = subscribed ? '🔔 ทดสอบส่งแจ้งเตือน' : 'เปิดแจ้งเตือนมือถือ';
+      }
+      if (profStatus && subscribed) {
+        profStatus.textContent = 'เปิดแจ้งเตือนผ่านมือถือบนอุปกรณ์นี้เรียบร้อยแล้ว ✓';
+      }
+    };
+    updateNotifBtn();
+
+    $('btn-notif-toggle')?.addEventListener('click', () => subscribeMobilePush(true));
+    $('btn-profile-push')?.addEventListener('click', () => subscribeMobilePush(true));
+
+    // Handle deep-link from clicking a mobile push notification (/?room=123)
+    const urlRoom = new URLSearchParams(window.location.search).get('room');
+    if (urlRoom) {
+      const checkAndOpen = setInterval(() => {
+        if (state.user) {
+          clearInterval(checkAndOpen);
+          switchView('chat');
+          openRoom(Number(urlRoom));
+          window.history.replaceState({}, '', '/');
+        }
+      }, 300);
+      setTimeout(() => clearInterval(checkAndOpen), 8000);
+    }
 
     // Strict visualViewport lock: prevents top/bottom headers from ever scrolling or drifting on iOS/iPadOS/Android
     const scrollFeedToBottom = () => {

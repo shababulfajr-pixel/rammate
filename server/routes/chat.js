@@ -1,7 +1,8 @@
 const express = require('express');
 const { db, getUserById } = require('../db');
 const { requireAuth } = require('../auth');
-const { hub, formatRoomForUser, isBlockedPair } = require('../realtime');
+const { hub, formatRoomForUser, isBlockedPair, hasMatchedBefore } = require('../realtime');
+const { sendPushToUser } = require('../push');
 
 const router = express.Router();
 const IS_SERVERLESS = Boolean(process.env.VERCEL);
@@ -66,29 +67,34 @@ router.post('/rooms/direct', requireAuth, async (req, res) => {
   });
 });
 
-// Real-user HTTP Blind Chat matchmaking (fallback when WS is unavailable)
+// Real-user HTTP Blind Chat matchmaking — NO repeat matches!
 router.post('/blind/match', requireAuth, async (req, res) => {
   try {
     const mode = String(req.body?.mode || 'all');
     const campus = String(req.body?.campus || 'all');
     const uid = Number(req.user.id);
 
-    const waiting = await db.all('SELECT * FROM blind_queue WHERE user_id != ? ORDER BY created_at ASC LIMIT 20', [uid]);
+    const waiting = await db.all('SELECT * FROM blind_queue WHERE user_id != ? ORDER BY created_at ASC LIMIT 30', [uid]);
     for (const w of waiting) {
       const modeOk = mode === 'all' || w.mode === 'all' || mode === w.mode;
       const campusOk = campus === 'all' || w.campus === 'all' || campus === w.campus;
       if (!modeOk || !campusOk) continue;
       if (await isBlockedPair(uid, w.user_id)) continue;
+      if (await hasMatchedBefore(uid, w.user_id)) continue;
 
       await db.run('DELETE FROM blind_queue WHERE user_id IN (?, ?)', [uid, w.user_id]);
       const room = await hub.createBlindRoom(uid, Number(w.user_id), mode === 'all' ? w.mode : mode);
-      return res.json({
-        status: 'matched',
-        room: await formatRoomForUser(room, uid, hub.getOnlineUserIds()),
+      const formatted = await formatRoomForUser(room, uid, hub.getOnlineUserIds());
+      sendPushToUser(w.user_id, {
+        title: '🎭 จับคู่ Blind Chat สำเร็จ!',
+        body: 'มีคู่สุ่มใหม่รอคุณอยู่ในห้องแชท แตะเพื่อเริ่มคุยเลย',
+        url: `/?room=${room.id}`,
+        tag: `rammate-room-${room.id}`,
+        roomId: room.id,
       });
+      return res.json({ status: 'matched', room: formatted });
     }
 
-    // Queue user to wait for another real student
     await db.run('DELETE FROM blind_queue WHERE user_id = ?', [uid]);
     await db.run('INSERT INTO blind_queue (user_id, mode, campus, created_at) VALUES (?, ?, ?, ?)', [
       uid,
@@ -140,7 +146,8 @@ router.post('/rooms/:id/messages', requireAuth, async (req, res) => {
     return res.status(404).json({ error: 'ไม่พบห้องแชทหรือห้องถูกปิดแล้ว' });
   }
 
-  const partnerId = Number(room.user1_id) === Number(req.user.id) ? Number(room.user2_id) : Number(room.user1_id);
+  const isUser1 = Number(room.user1_id) === Number(req.user.id);
+  const partnerId = isUser1 ? Number(room.user2_id) : Number(room.user1_id);
   if (await isBlockedPair(req.user.id, partnerId)) {
     return res.status(403).json({ error: 'ไม่สามารถส่งข้อความในห้องนี้ได้' });
   }
@@ -167,6 +174,21 @@ router.post('/rooms/:id/messages', requireAuth, async (req, res) => {
     await hub.emitMessage(updatedRoom, savedMsg);
   }
 
+  // Send real mobile Web Push notification to recipient (respecting Blind Chat privacy!)
+  const isBlindLocked = updatedRoom.type === 'blind' && !updatedRoom.is_revealed;
+  const senderLabel = isBlindLocked
+    ? (isUser1 ? updatedRoom.user1_codename : updatedRoom.user2_codename) || 'คู่สุ่ม Blind Chat'
+    : req.user.nickname;
+  const pushBody = msgType === 'sticker' ? 'ส่งสติกเกอร์อวตาร์ ✨' : content.slice(0, 120);
+
+  sendPushToUser(partnerId, {
+    title: `${senderLabel} • RamMate`,
+    body: pushBody,
+    url: `/?room=${roomId}`,
+    tag: `rammate-room-${roomId}`,
+    roomId,
+  });
+
   return res.status(201).json({
     message: savedMsg,
     room: await formatRoomForUser(updatedRoom, req.user.id, hub.getOnlineUserIds()),
@@ -186,6 +208,7 @@ router.post('/rooms/:id/reveal', requireAuth, async (req, res) => {
   }
 
   const isUser1 = Number(room.user1_id) === Number(req.user.id);
+  const partnerId = isUser1 ? Number(room.user2_id) : Number(room.user1_id);
   const alreadyMe = Boolean(isUser1 ? room.user1_revealed : room.user2_revealed);
   const otherRevealed = Boolean(isUser1 ? room.user2_revealed : room.user1_revealed);
 
@@ -219,6 +242,16 @@ router.post('/rooms/:id/reveal', requireAuth, async (req, res) => {
       await hub.emitMessage(updatedRoom, sysMsg);
       await hub.emitRoomUpdate(updatedRoom, bothNow ? 'profile_revealed' : 'room_updated');
     }
+
+    sendPushToUser(partnerId, {
+      title: bothNow ? '🎉 ปลดล็อกโปรไฟล์สำเร็จ!' : '🔓 มีคำขอเปิดโปรไฟล์!',
+      body: bothNow
+        ? `คุณกับ ${req.user.nickname} เปิดโปรไฟล์ให้กันแล้ว แตะเพื่อดูเลย`
+        : `${myCode || 'คู่สุ่มของคุณ'} ขอเปิดโปรไฟล์ แตะเพื่อกดตกลง`,
+      url: `/?room=${roomId}`,
+      tag: `rammate-room-${roomId}`,
+      roomId,
+    });
 
     return res.json({
       room: await formatRoomForUser(updatedRoom, req.user.id, hub.getOnlineUserIds()),

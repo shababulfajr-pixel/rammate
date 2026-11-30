@@ -33,10 +33,17 @@
   }
   </script>
 
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1B3F8B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RamMate" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=4" />
+  <link rel="stylesheet" href="/css/styles.css?v=5" />
 </head>
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
@@ -436,7 +443,7 @@
                 🎭 เริ่มสุ่มแชทตอนนี้เลย
               </button>
               <p class="blind-footnote">
-                ระบบสุ่มแชทจับคู่เฉพาะผู้ใช้ออนไลน์จริง 100% (ไม่มีบอท) — ชวนเพื่อนเข้ามาเล่นพร้อมกันได้เลย!
+                ระบบสุ่มแชทจับคู่เฉพาะผู้ใช้ออนไลน์จริง 100% (ไม่มีบอท และ <strong>ไม่สุ่มเจอคนซ้ำ</strong>)
               </p>
             </div>
           </div>
@@ -672,6 +679,14 @@
               </div>
             </label>
 
+            <div class="toggle-row" style="justify-content:space-between;">
+              <div>
+                <strong>🔔 แจ้งเตือนข้อความผ่านมือถือ (Mobile Push)</strong>
+                <span id="prof-push-status">รับแจ้งเตือนเด้งขึ้นจอมือถือแม้พับหน้าจอ (Android &amp; iOS เพิ่มลงหน้าจอโฮม)</span>
+              </div>
+              <button type="button" id="btn-profile-push" class="btn btn-gold btn-sm">เปิดแจ้งเตือนมือถือ</button>
+            </div>
+
             <div class="profile-form-footer">
               <button type="submit" id="btn-save-profile" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
             </div>
@@ -821,6 +836,6 @@
   <script src="/js/avatar.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>
-  <script src="/js/app.js?v=4"></script>
+  <script src="/js/app.js?v=5"></script>
 </body>
 </html>

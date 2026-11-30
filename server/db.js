@@ -305,15 +305,31 @@ async function _initDatabaseImpl() {
       campus TEXT DEFAULT 'all',
       created_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id ${pk},
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      endpoint TEXT UNIQUE NOT NULL,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      user_agent TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    )`,
     // Production indexes for 5,000++ users & fast cursor pagination
     `CREATE INDEX IF NOT EXISTS idx_users_discover ON users(is_banned, campus, intent, id DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_rooms_u1 ON rooms(user1_id, status, updated_at DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_rooms_u2 ON rooms(user2_id, status, updated_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_rooms_pair ON rooms(user1_id, user2_id)`,
     `CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id, id DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_posts_cat ON posts(category, id DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_posts_id ON posts(id DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, id DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_blocks_blocked ON blocks(blocked_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_push_user ON push_subscriptions(user_id)`,
   ];
 
   for (const stmt of schemaStatements) {

@@ -15,6 +15,7 @@ const profileRoutes = require('./routes/profile');
 const communityRoutes = require('./routes/community');
 const chatRoutes = require('./routes/chat');
 const adminRoutes = require('./routes/admin');
+const pushRoutes = require('./routes/push');
 
 const app = express();
 
@@ -95,6 +96,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api', profileRoutes);
 app.use('/api', communityRoutes);
 app.use('/api', chatRoutes);
+app.use('/api', pushRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Static frontend (served directly in Node/Docker/Render; Vercel also serves public/ via CDN)

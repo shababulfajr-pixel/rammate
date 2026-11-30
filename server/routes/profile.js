@@ -204,6 +204,15 @@ router.post('/users/:id/wave', requireAuth, async (req, res) => {
       );
       const savedMsg = await db.get('SELECT * FROM messages WHERE id = ?', [msgId]);
       await hub.emitMessage(room, savedMsg);
+
+      const { sendPushToUser } = require('../push');
+      sendPushToUser(targetId, {
+        title: `${req.user.nickname} ทักทายคุณใน RamMate!`,
+        body: greeting,
+        url: `/?room=${room.id}`,
+        tag: `rammate-room-${room.id}`,
+        roomId: room.id,
+      });
     }
 
     return res.json({

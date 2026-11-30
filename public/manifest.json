@@ -1,0 +1,26 @@
+{
+  "name": "RamMate — คอมมู หาเพื่อน หาคู่ & สุ่มแชท ม.ราม",
+  "short_name": "RamMate",
+  "description": "พื้นที่หาเพื่อน หาคู่ คอมมู และสุ่มแชทไม่เปิดหน้าสำหรับนักศึกษามหาวิทยาลัยรามคำแหง",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F4EE",
+  "theme_color": "#1B3F8B",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
