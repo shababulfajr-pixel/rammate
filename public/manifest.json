@@ -1,13 +1,13 @@
 {
-  "name": "RamMate — คอมมู หาเพื่อน หาคู่ & สุ่มแชท ม.ราม",
+  "name": "RamMate — คอมมูนิตี้นักศึกษา ม.รามคำแหง",
   "short_name": "RamMate",
-  "description": "พื้นที่หาเพื่อน หาคู่ คอมมู และสุ่มแชทไม่เปิดหน้าสำหรับนักศึกษามหาวิทยาลัยรามคำแหง",
+  "description": "พื้นที่หาเพื่อนเรียน หาคนคุย สุ่มแชทไม่เปิดหน้า และบอร์ดพูดคุยสำหรับนักศึกษา ม.รามคำแหง",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F4EE",
-  "theme_color": "#1B3F8B",
+  "background_color": "#F5F4F0",
+  "theme_color": "#16367A",
   "lang": "th",
   "icons": [
     {

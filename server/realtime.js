@@ -276,7 +276,7 @@ class RealtimeHub {
       this.leaveBlindQueue(otherId);
       const room = await this.createBlindRoom(uid, otherId, mode === 'all' ? entry.mode : mode);
       await this.notifyBlindMatch(room);
-      return { status: 'matched', roomId: room.id };
+      return { status: 'matched', roomId: room.id, queue_count: this.blindQueue.size };
     }
 
     this.blindQueue.set(uid, { userId: uid, mode, campus, joinedAt: Date.now() });

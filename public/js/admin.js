@@ -204,7 +204,7 @@
     try {
       const { reports } = await window.RamAPI.get(`/api/admin/reports?status=${adminState.reportStatus}`);
       if (!reports.length) {
-        $('admin-reports-list').innerHTML = `<div class="admin-card" style="text-align:center;color:var(--ink-muted);">ไม่มีรายการแจ้งรายงานในสถานะนี้ 🎉</div>`;
+        $('admin-reports-list').innerHTML = `<div class="admin-card" style="text-align:center;color:var(--ink-muted);">ไม่มีรายการแจ้งปัญหาในสถานะนี้</div>`;
         return;
       }
       $('admin-reports-list').innerHTML = reports
@@ -213,22 +213,22 @@
             <div class="admin-item-card">
               <div class="admin-item-head">
                 <div>
-                  <strong>#${r.id} • ${esc(r.reason)}</strong>
+                  <strong>#${r.id} · ${esc(r.reason)}</strong>
                   <div style="font-size:12px;color:var(--ink-muted);">
-                    ผู้แจ้ง: ${esc(r.reporter?.nickname || '-')} (@${esc(r.reporter?.username || '-')}) • ${formatDateTime(r.created_at)}
+                    ผู้แจ้ง: ${esc(r.reporter?.nickname || '-')} (@${esc(r.reporter?.username || '-')}) · ${formatDateTime(r.created_at)}
                   </div>
                 </div>
                 <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
               </div>
-              ${r.target_user ? `<div style="font-size:13px;">เป้าหมายผู้ใช้: <strong>${esc(r.target_user.nickname)}</strong> (@${esc(r.target_user.username)}) • ${esc(r.target_user.faculty)}</div>` : ''}
+              ${r.target_user ? `<div style="font-size:13px;">ผู้ถูกรายงาน: <strong>${esc(r.target_user.nickname)}</strong> (@${esc(r.target_user.username)}) · ${esc(r.target_user.faculty)}</div>` : ''}
               ${r.target_post ? `<div style="font-size:13px;background:var(--bg-canvas);padding:8px 12px;border-radius:10px;">โพสต์ที่ถูกรายงาน (#${r.target_post.id}): "${esc(r.target_post.content)}"</div>` : ''}
               ${r.details ? `<div style="font-size:13px;color:var(--ink-secondary);">รายละเอียด: ${esc(r.details)}</div>` : ''}
               ${
                 r.status === 'open'
                   ? `<div class="admin-item-actions">
-                      ${r.target_user ? `<button type="button" class="btn btn-rose btn-sm btn-rep-act" data-rid="${r.id}" data-act="ban_user">🚫 แบนผู้ใช้ทันที</button>` : ''}
-                      ${r.target_post ? `<button type="button" class="btn btn-rose btn-sm btn-rep-act" data-rid="${r.id}" data-act="delete_post">🗑️ ลบโพสต์นี้</button>` : ''}
-                      <button type="button" class="btn btn-primary btn-sm btn-rep-act" data-rid="${r.id}" data-act="resolve">✓ ปิดเคส (จัดการแล้ว)</button>
+                      ${r.target_user ? `<button type="button" class="btn btn-rose btn-sm btn-rep-act" data-rid="${r.id}" data-act="ban_user">ระงับบัญชีผู้ใช้</button>` : ''}
+                      ${r.target_post ? `<button type="button" class="btn btn-rose btn-sm btn-rep-act" data-rid="${r.id}" data-act="delete_post">ลบโพสต์นี้</button>` : ''}
+                      <button type="button" class="btn btn-primary btn-sm btn-rep-act" data-rid="${r.id}" data-act="resolve">ปิดเคส (จัดการแล้ว)</button>
                       <button type="button" class="btn btn-secondary btn-sm btn-rep-act" data-rid="${r.id}" data-act="dismiss">ยกฟ้อง</button>
                     </div>`
                   : `<div style="font-size:12px;color:var(--ink-muted);">ดำเนินการแล้ว: ${esc(r.admin_note || '-')}</div>`
@@ -251,13 +251,13 @@
             <div class="admin-item-card">
               <div class="admin-item-head">
                 <div>
-                  <strong>#${p.id} • [${esc(p.category)}]</strong>
-                  ${p.is_anonymous ? '<span class="status-pill admin" style="margin-left:6px;">โพสต์ไม่ระบุตัวตน</span>' : ''}
+                  <strong>#${p.id} · [${esc(p.category)}]</strong>
+                  ${p.is_anonymous ? '<span class="status-pill admin" style="margin-left:6px;">ไม่ระบุชื่อ</span>' : ''}
                   <div style="font-size:12px;color:var(--ink-muted);">
-                    เจ้าของโพสต์จริง: <strong>${esc(p.real_author?.nickname || '-')}</strong> (@${esc(p.real_author?.username || '-')}) • ${formatDateTime(p.created_at)}
+                    ผู้โพสต์จริง: <strong>${esc(p.real_author?.nickname || '-')}</strong> (@${esc(p.real_author?.username || '-')}) · ${formatDateTime(p.created_at)}
                   </div>
                 </div>
-                <button type="button" class="btn btn-rose btn-sm btn-adm-del-post" data-pid="${p.id}">🗑️ ลบโพสต์</button>
+                <button type="button" class="btn btn-rose btn-sm btn-adm-del-post" data-pid="${p.id}">ลบโพสต์</button>
               </div>
               <div style="font-size:13.5px;white-space:pre-wrap;">${esc(p.content)}</div>
             </div>
@@ -278,7 +278,7 @@
             <div class="admin-item-card">
               <div class="admin-item-head">
                 <div>
-                  <strong>📣 ${esc(a.title)}</strong>
+                  <strong>${esc(a.title)}</strong>
                   <div style="font-size:12px;color:var(--ink-muted);">${formatDateTime(a.created_at)}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -428,7 +428,7 @@
       });
       $('ann-title').value = '';
       $('ann-message').value = '';
-      window.RamToast?.('ส่งประกาศสดถึงผู้ใช้ทุกคนแล้ว! 📣', 'success');
+      window.RamToast?.('เผยแพร่ประกาศถึงสมาชิกทุกคนแล้ว', 'success');
       loadAnnouncements();
     });
 

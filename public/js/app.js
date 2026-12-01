@@ -17,37 +17,38 @@
   ];
 
   const INTENT_LABELS = {
-    all: 'เพื่อน / คุย / คอมมู',
+    all: 'เพื่อน / คนคุย',
     friend: 'หาเพื่อน',
-    dating: 'หาคนคุย / หาคู่',
-    study: 'หาเพื่อนติวสอบ',
+    dating: 'หาคนคุย',
+    study: 'หาเพื่อนติว',
   };
 
   const PRESET_INTERESTS = [
+    'หอสมุดกลาง',
     'คาเฟ่หน้าม.',
-    'หมาล่า',
-    'ติวสอบ',
-    'วิ่งกกท.',
     'ตลาดนัดกกท.',
     'ราม2บางนา',
+    'ติวสอบ',
+    'ชีทสรุป',
+    'LAW1101',
+    'RAM1111',
+    'ENG1001',
+    'หมาล่าซอย24',
+    'วิ่งกกท.',
     'ดูหนัง',
     'ฟังเพลงอินดี้',
     'เล่นเกม',
     'บอร์ดเกม',
     'ถ่ายรูปฟิล์ม',
-    'ชาบู',
-    'ชีทสรุป',
-    'ดนตรีสด',
-    'แมว',
   ];
 
   const RU_ICEBREAKERS = [
-    'ปกติเข้าเรียนที่ตึกไหนบ่อยสุด หรือสายดูคลิปย้อนหลังอยู่หอ? 🏛️',
-    'แนะนำร้านของอร่อยหน้าม.ราม หรือตลาดนัมเบอร์วันที่ชอบที่สุดหน่อย! 🍜',
-    'เทอมนี้ลงกี่หน่วยกิต มีวิชาไหนที่โหดสุดไหม? 📚',
-    'ตอนเย็นหลังเลิกเรียนชอบทำอะไร เดินตลาดนัด กกท. หรือไปนั่งคาเฟ่? ☕',
-    'ถ้าเลือกได้ 1 อย่าง อยากได้เพื่อนกินข้าว เพื่อนติว หรือคนคุยตอนดึก? ✨',
-    'มาสุ่มแชทเพราะเหงา หรือแค่อยากหาเพื่อนต่างคณะคุยเล่น? 🎭',
+    'ปกติเข้าเรียนที่มอ หรือสายอ่านชีทดูเทปย้อนหลังอยู่หอ?',
+    'มีร้านเด็ดหน้าราม หรือแถวราม 2 แนะนำไหม เผื่อไปตามรอย',
+    'เทอมนี้ลงไว้กี่วิชา มีตัวไหนโหดสุดไหม?',
+    'ตอนเย็นหลังเรียนเสร็จชอบไปเดินตลาดนัด กกท. หรือแวะคาเฟ่ไหนบ่อย?',
+    'เข้ามาเล่นแอปนี้ตั้งใจหาเพื่อนกินข้าว เพื่อนติว หรือหาคนคุย?',
+    'ลองทายไหมว่าเราเรียนคณะอะไร ทายถูกเดี๋ยวเลี้ยงน้ำแก้วนึง',
   ];
 
   const STUDIO_PARTS = [
@@ -56,34 +57,57 @@
     { key: 'hairColor', label: 'สีผม' },
     { key: 'eyes', label: 'ดวงตา' },
     { key: 'mouth', label: 'ปาก' },
-    { key: 'accessory', label: 'เครื่องประดับ' },
+    { key: 'accessory', label: 'พร็อพเสริม' },
     { key: 'skin', label: 'สีผิว' },
     { key: 'bg', label: 'พื้นหลัง' },
   ];
+
+  const SVG_HEART_OUTLINE =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+  const SVG_HEART_SOLID =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+  const SVG_COMMENT =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
+  const DISCOVER_PAGE_SIZE = 24;
+  const POSTS_PAGE_SIZE = 20;
 
   const state = {
     user: null,
     currentView: 'chat',
     rooms: [],
     roomFilter: 'all',
+    roomQuery: '',
     activeRoomId: null,
     activeRoom: null,
     messages: [],
     blindMode: 'all',
     blindCampus: 'all',
     inBlindQueue: false,
+    blindQueueStartedAt: 0,
+    blindClockTimer: null,
+    onlineCount: 0,
+    queueCount: 0,
     discoverUsers: [],
+    discoverHasMore: false,
+    discoverLoading: false,
     posts: [],
+    postsHasMore: false,
+    postsNextCursor: null,
+    postsLoading: false,
     postCategory: 'ทั้งหมด',
     registerAvatar: window.RamAvatar.random(),
     studioAvatar: null,
     studioPart: 'outfit',
     profileInterests: [],
+    profileDirty: false,
     typingTimer: null,
     partnerTypingTimer: null,
+    searchTimer: null,
     unreadByRoom: {},
     soundEnabled: true,
     baseTitle: document.title,
+    pendingReportTarget: { targetUserId: null, targetPostId: null },
   };
 
   let audioCtx = null;
@@ -99,18 +123,80 @@
       .replace(/'/g, '&#39;');
   }
 
-  function formatTime(iso) {
-    if (!iso) return '';
-    const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z');
-    if (Number.isNaN(d.getTime())) return '';
+  function parseISO(iso) {
+    if (!iso) return null;
+    const raw = String(iso);
+    const normalized = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
+    const d = new Date(normalized);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatClockTime(iso) {
+    const d = parseISO(iso);
+    if (!d) return '';
     return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
   }
 
+  function formatRoomTime(iso) {
+    const d = parseISO(iso);
+    if (!d) return '';
+    const now = new Date();
+    const diffSec = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diffSec < 45) return 'เมื่อกี้';
+
+    const sameDay =
+      d.getDate() === now.getDate() &&
+      d.getMonth() === now.getMonth() &&
+      d.getFullYear() === now.getFullYear();
+    if (sameDay) {
+      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const isYesterday =
+      d.getDate() === yesterday.getDate() &&
+      d.getMonth() === yesterday.getMonth() &&
+      d.getFullYear() === yesterday.getFullYear();
+    if (isYesterday) return 'เมื่อวาน';
+
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+  }
+
+  function formatRelativeTime(iso) {
+    const d = parseISO(iso);
+    if (!d) return '';
+    const now = new Date();
+    const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+    if (diffSec < 45) return 'เมื่อกี้';
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} นาทีที่แล้ว`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} ชม.ที่แล้ว`;
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const isYesterday =
+      d.getDate() === yesterday.getDate() &&
+      d.getMonth() === yesterday.getMonth() &&
+      d.getFullYear() === yesterday.getFullYear();
+    if (isYesterday) {
+      return `เมื่อวาน ${d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+  }
+
+  function verifiedBadgeHTML(isVerified) {
+    return isVerified
+      ? '<span class="verified-badge" title="ยืนยันตัวตนแล้ว" aria-label="ยืนยันตัวตนแล้ว">✓</span>'
+      : '';
+  }
+
   function showToast(message, type = 'default') {
+    const container = $('toast-container');
+    if (!container) return;
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = message;
-    $('toast-container').appendChild(el);
+    container.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
       el.style.transform = 'translateY(-6px)';
@@ -118,6 +204,8 @@
       setTimeout(() => el.remove(), 220);
     }, 3200);
   }
+
+  window.RamToast = showToast;
 
   function unlockAudio() {
     if (!audioCtx) {
@@ -148,15 +236,14 @@
         osc.start(start);
         osc.stop(start + dur + 0.02);
       };
-      playNote(880, now, 0.14, 0.08);
-      playNote(1174.66, now + 0.09, 0.18, 0.07);
+      playNote(880, now, 0.13, 0.065);
+      playNote(1174.66, now + 0.085, 0.17, 0.055);
     } catch {}
   }
 
   function showMessagePopup(room, previewText) {
     const container = $('msg-popup-container');
     if (!container || !room) return;
-    // Keep at most 2 pop-ups stacked
     while (container.children.length >= 2) {
       container.firstElementChild.remove();
     }
@@ -169,7 +256,7 @@
       <div class="msg-popup-body">
         <div class="msg-popup-head">
           <span class="msg-popup-name">${escapeHTML(room.partner.nickname)}</span>
-          <span class="msg-popup-tag">${room.is_blind_locked ? '🎭 Blind' : '💬 แชทใหม่'}</span>
+          <span class="msg-popup-tag">${room.is_blind_locked ? 'Blind Chat' : 'ข้อความใหม่'}</span>
         </div>
         <div class="msg-popup-text">${escapeHTML(previewText)}</div>
       </div>
@@ -195,13 +282,15 @@
 
   function notifyIncomingMessage(room, message) {
     if (!room || !message || !state.user) return;
-    if (message.sender_id === state.user.id || message.msg_type === 'system') return;
+    if (Number(message.sender_id) === Number(state.user.id) || message.msg_type === 'system') return;
 
     const preview =
-      message.msg_type === 'sticker' ? 'ส่งสติกเกอร์อวตาร์ ✨' : message.content;
+      message.msg_type === 'sticker' ? 'ส่งสติกเกอร์อวตาร์' : message.content;
 
     const isMobile = window.innerWidth <= 820;
-    const threadVisibleOnMobile = document.querySelector('.chat-workspace')?.classList.contains('thread-open');
+    const threadVisibleOnMobile = document
+      .querySelector('.chat-workspace')
+      ?.classList.contains('thread-open');
     const isViewingThisRoom =
       !document.hidden &&
       state.currentView === 'chat' &&
@@ -237,8 +326,8 @@
     const optionsHTML = RU_FACULTIES.map(
       (f) => `<option value="${escapeHTML(f)}">${escapeHTML(f)}</option>`
     ).join('');
-    $('reg-faculty').innerHTML = optionsHTML;
-    $('prof-faculty').innerHTML = optionsHTML;
+    if ($('reg-faculty')) $('reg-faculty').innerHTML = optionsHTML;
+    if ($('prof-faculty')) $('prof-faculty').innerHTML = optionsHTML;
   }
 
   function renderAuthShowcaseAvatars() {
@@ -249,10 +338,14 @@
       { bg: 'navy', skin: 'honey', hairStyle: 'wolf', hairColor: 'navy', eyes: 'chill', mouth: 'grin', outfit: 'workshop', accessory: 'none' },
       { bg: 'gold', skin: 'tan', hairStyle: 'short', hairColor: 'black', eyes: 'round', mouth: 'smile', outfit: 'denim', accessory: 'cap' },
     ];
-    $('auth-avatar-strip').innerHTML = samples
-      .map((cfg) => `<div class="auth-preview-item">${window.RamAvatar.renderSVG(cfg)}</div>`)
-      .join('');
-    $('register-avatar-preview').innerHTML = window.RamAvatar.renderSVG(state.registerAvatar);
+    if ($('auth-avatar-strip')) {
+      $('auth-avatar-strip').innerHTML = samples
+        .map((cfg) => `<div class="auth-preview-item">${window.RamAvatar.renderSVG(cfg)}</div>`)
+        .join('');
+    }
+    if ($('register-avatar-preview')) {
+      $('register-avatar-preview').innerHTML = window.RamAvatar.renderSVG(state.registerAvatar);
+    }
   }
 
   // ---------------- Session & Shell ----------------
@@ -263,18 +356,9 @@
     bindRealtimeEvents();
 
     try {
-      const health = await window.RamAPI.get('/api/health');
-      if (health && health.demo_admin_enabled === false) {
-        $('btn-demo-admin')?.classList.add('hidden');
-        const hint = document.querySelector('.auth-hint');
-        if (hint) hint.textContent = 'เข้าสู่ระบบด้วยชื่อผู้ใช้/อีเมล หรือสมัครสมาชิกใหม่ได้ทันที';
-      }
-    } catch {}
-
-    try {
       const { user } = await window.RamAPI.get('/api/auth/me');
       if (user) {
-        onAuthenticated(user);
+        await onAuthenticated(user);
       } else {
         showAuthScreen();
       }
@@ -284,24 +368,39 @@
   }
 
   function showAuthScreen() {
+    stopBlindQueueClock();
     state.user = null;
+    state.inBlindQueue = false;
+    state.activeRoomId = null;
+    state.activeRoom = null;
+    state.rooms = [];
+    state.unreadByRoom = {};
+    document.title = state.baseTitle;
     window.RamAPI.ws.disconnect();
     document.body.classList.remove('in-app', 'keyboard-open');
-    $('app-shell').classList.add('hidden');
-    $('auth-view').classList.remove('hidden');
+    $('app-shell')?.classList.add('hidden');
+    $('auth-view')?.classList.remove('hidden');
+    syncBlindQueueUI();
   }
 
-  window.RamToast = showToast;
-
   function showAnnouncementBanner(ann) {
+    const banner = $('announcement-banner');
+    if (!banner) return;
     if (!ann) {
-      $('announcement-banner').classList.add('hidden');
+      banner.classList.add('hidden');
       return;
     }
+    try {
+      const dismissedId = sessionStorage.getItem('rammate_dismissed_ann');
+      if (dismissedId && dismissedId === String(ann.id)) {
+        banner.classList.add('hidden');
+        return;
+      }
+    } catch {}
     $('announcement-title').textContent = ann.title;
     $('announcement-message').textContent = ann.message;
-    $('announcement-banner').dataset.annId = String(ann.id);
-    $('announcement-banner').classList.remove('hidden');
+    banner.dataset.annId = String(ann.id);
+    banner.classList.remove('hidden');
   }
 
   async function loadActiveAnnouncements() {
@@ -316,15 +415,14 @@
     state.studioAvatar = { ...user.avatar };
     state.profileInterests = [...(user.interests || [])];
 
-    $('auth-view').classList.add('hidden');
-    $('app-shell').classList.remove('hidden');
+    $('auth-view')?.classList.add('hidden');
+    $('app-shell')?.classList.remove('hidden');
     document.body.classList.add('in-app');
     if (typeof window.__syncRamViewport === 'function') window.__syncRamViewport();
 
     const isAdmin = user.role === 'admin';
-    $('nav-admin').classList.toggle('hidden', !isAdmin);
-    $('mnav-admin').classList.toggle('hidden', !isAdmin);
-    $('mobile-bottom-nav').classList.toggle('has-admin', isAdmin);
+    $('nav-admin')?.classList.toggle('hidden', !isAdmin);
+    $('btn-goto-admin-from-profile')?.classList.toggle('hidden', !isAdmin);
 
     syncUserUI();
     window.RamAPI.ws.connect();
@@ -338,8 +436,14 @@
     if (isAdmin && state.rooms.length === 0) {
       switchView('admin');
     } else if (state.rooms.length > 0 && !state.activeRoomId) {
-      await openRoom(state.rooms[0].id);
+      switchView('chat');
+      if (window.innerWidth > 820) {
+        await openRoom(state.rooms[0].id);
+      } else {
+        renderEmptyChatIllustration();
+      }
     } else {
+      switchView('chat');
       renderEmptyChatIllustration();
     }
   }
@@ -347,42 +451,110 @@
   function syncUserUI() {
     if (!state.user) return;
     const avatarSVG = window.RamAvatar.renderSVG(state.user.avatar);
-    $('rail-user-avatar').innerHTML = avatarSVG;
-    $('rail-user-nick').textContent = state.user.nickname;
-    $('rail-user-sub').textContent = `${state.user.campus} • ${state.user.year_label}`;
-    $('blind-my-avatar').innerHTML = avatarSVG;
-    $('composer-my-avatar').innerHTML = avatarSVG;
+    if ($('rail-user-avatar')) $('rail-user-avatar').innerHTML = avatarSVG;
+    if ($('rail-user-nick')) $('rail-user-nick').textContent = state.user.nickname;
+    if ($('rail-user-sub')) $('rail-user-sub').textContent = `${state.user.campus} · ${state.user.year_label}`;
+    if ($('blind-my-avatar')) $('blind-my-avatar').innerHTML = avatarSVG;
+    if ($('composer-my-avatar')) $('composer-my-avatar').innerHTML = avatarSVG;
+    if ($('composer-mini-avatar')) $('composer-mini-avatar').innerHTML = avatarSVG;
     renderEmptyChatIllustration();
     renderStickerDrawer();
   }
 
   function renderEmptyChatIllustration() {
-    if (!state.user) return;
+    if (!state.user || !$('chat-empty-avatar')) return;
     $('chat-empty-avatar').innerHTML = window.RamAvatar.renderSVG(state.user.avatar);
+  }
+
+  function closeThreadMoreMenu() {
+    $('thread-more-menu')?.classList.add('hidden');
   }
 
   function switchView(viewName) {
     state.currentView = viewName;
+    closeThreadMoreMenu();
+
     document.querySelectorAll('.stage-view').forEach((el) => {
       el.classList.toggle('active', el.id === `view-${viewName}`);
     });
-    document.querySelectorAll('.nav-item, .mnav-item').forEach((btn) => {
+    document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === viewName);
     });
+    const mobileTabTarget =
+      viewName === 'avatar' || viewName === 'admin' ? 'profile' : viewName;
+    document.querySelectorAll('.mnav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.view === mobileTabTarget);
+    });
+
+    syncBlindQueueUI();
 
     if (viewName === 'chat') loadRooms();
-    if (viewName === 'discover') loadDiscover();
-    if (viewName === 'community') loadPosts();
+    if (viewName === 'discover') loadDiscover(true);
+    if (viewName === 'community') loadPosts(true);
     if (viewName === 'avatar') renderAvatarStudio();
     if (viewName === 'profile') renderProfileEditor();
     if (viewName === 'admin' && state.user?.role === 'admin') window.RamAdmin?.open();
+  }
+
+  // ---------------- Presence & Blind Queue Bar ----------------
+  function updatePresenceUI() {
+    const online = state.onlineCount;
+    const queued = state.queueCount;
+    if ($('online-count-label')) {
+      $('online-count-label').textContent = online > 0 ? `ออนไลน์ ${online} คน` : 'เชื่อมต่อแล้ว';
+    }
+    if ($('blind-live-stats')) {
+      $('blind-live-stats').textContent =
+        queued > 0
+          ? `ออนไลน์ ${online} · รอจับคู่ ${queued} คน`
+          : online > 0
+            ? `ออนไลน์ ${online} คน`
+            : 'พร้อมจับคู่';
+    }
+  }
+
+  function formatElapsedClock(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function updateBlindClockText() {
+    if (!state.inBlindQueue || !state.blindQueueStartedAt) return;
+    const label = formatElapsedClock(Date.now() - state.blindQueueStartedAt);
+    if ($('blind-wait-clock')) $('blind-wait-clock').textContent = label;
+    if ($('global-queue-timer')) $('global-queue-timer').textContent = label;
+  }
+
+  function startBlindQueueClock() {
+    if (!state.blindQueueStartedAt) state.blindQueueStartedAt = Date.now();
+    clearInterval(state.blindClockTimer);
+    updateBlindClockText();
+    state.blindClockTimer = setInterval(updateBlindClockText, 1000);
+  }
+
+  function stopBlindQueueClock() {
+    clearInterval(state.blindClockTimer);
+    state.blindClockTimer = null;
+    state.blindQueueStartedAt = 0;
+    if ($('blind-wait-clock')) $('blind-wait-clock').textContent = '00:00';
+    if ($('global-queue-timer')) $('global-queue-timer').textContent = '00:00';
+  }
+
+  function syncBlindQueueUI() {
+    const queued = Boolean(state.inBlindQueue);
+    $('blind-queue-panel')?.classList.toggle('hidden', !queued);
+    $('btn-start-blind-queue')?.classList.toggle('hidden', queued);
+    $('blind-mystery-ring')?.classList.toggle('searching', queued);
+    $('global-queue-bar')?.classList.toggle('hidden', !(queued && state.currentView !== 'blind'));
   }
 
   // ---------------- Chat & Blind Chat ----------------
   async function loadRooms() {
     try {
       const { rooms } = await window.RamAPI.get('/api/rooms');
-      state.rooms = rooms;
+      state.rooms = rooms || [];
       renderRoomList();
       updateChatBadge();
     } catch (err) {
@@ -392,16 +564,16 @@
 
   function updateChatBadge() {
     const unreadTotal = Object.values(state.unreadByRoom).reduce((s, n) => s + (Number(n) || 0), 0);
-    const blindCount = state.rooms.filter((r) => r.is_blind_locked).length;
-    const displayNum = unreadTotal > 0 ? unreadTotal : blindCount;
 
     const badge = $('nav-chat-badge');
     const mBadge = $('mnav-chat-badge');
-    if (displayNum > 0) {
-      badge.textContent = String(displayNum > 99 ? '99+' : displayNum);
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
+    if (badge) {
+      if (unreadTotal > 0) {
+        badge.textContent = String(unreadTotal > 99 ? '99+' : unreadTotal);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
     }
     if (mBadge) {
       if (unreadTotal > 0) {
@@ -416,16 +588,30 @@
 
   function renderRoomList() {
     const listEl = $('room-list');
+    if (!listEl) return;
+
+    const q = state.roomQuery.trim().toLowerCase();
     const filtered = state.rooms.filter((r) => {
-      if (state.roomFilter === 'blind') return r.type === 'blind';
-      if (state.roomFilter === 'direct') return r.type === 'direct';
+      if (state.roomFilter === 'blind' && !r.is_blind_locked) return false;
+      if (state.roomFilter === 'direct' && r.is_blind_locked) return false;
+      if (q) {
+        const hay = `${r.partner.nickname || ''} ${r.partner.faculty || ''} ${r.last_message?.content || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
     if (!filtered.length) {
+      const emptyMsg = q
+        ? 'ไม่พบห้องแชทที่ตรงกับคำค้นหา'
+        : state.roomFilter === 'blind'
+          ? 'ยังไม่มีห้องสุ่มคุยที่ยังไม่เปิดหน้า'
+          : state.roomFilter === 'direct'
+            ? 'ยังไม่มีแชทที่เปิดโปรไฟล์แล้ว'
+            : 'ยังไม่มีรายการแชท ลองสุ่มคุยหรือทักเพื่อนใหม่ได้เลย';
       listEl.innerHTML = `
-        <div style="padding:28px 14px;text-align:center;color:var(--ink-muted);font-size:13.5px;">
-          ยังไม่มีห้องแชทในหมวดนี้<br/>ลองกด <strong>🎭 สุ่มแชท</strong> ด้านบนได้เลย!
+        <div style="padding:32px 16px;text-align:center;color:var(--ink-muted);font-size:13.5px;line-height:1.6;">
+          ${escapeHTML(emptyMsg)}
         </div>`;
       return;
     }
@@ -436,27 +622,29 @@
         const unread = Number(state.unreadByRoom[r.id] || 0);
         const preview = r.last_message
           ? r.last_message.msg_type === 'sticker'
-            ? 'ส่งสติกเกอร์อวตาร์ ✨'
+            ? 'ส่งสติกเกอร์อวตาร์'
             : r.last_message.content
-          : 'เริ่มบทสนทนาแรกกันเลย';
+          : 'เริ่มทักทายกันได้เลย';
 
         const miniBadge =
           r.type === 'blind'
             ? r.is_blind_locked
               ? '<span class="room-tag-mini blind">Blind</span>'
-              : '<span class="room-tag-mini unlocked">ปลดล็อก</span>'
+              : '<span class="room-tag-mini unlocked">เปิดชื่อแล้ว</span>'
             : '';
 
+        const verified = !r.is_blind_locked ? verifiedBadgeHTML(r.partner.is_verified) : '';
+
         return `
-          <button type="button" class="room-item ${isActive ? 'active' : ''}" data-room-id="${r.id}">
+          <button type="button" class="room-item ${isActive ? 'active' : ''} ${unread > 0 ? 'has-unread' : ''}" data-room-id="${r.id}">
             <div class="room-avatar-wrap">
               <div class="avatar-slot sm">${window.RamAvatar.renderSVG(r.partner.avatar)}</div>
               ${r.partner.is_online ? '<span class="online-dot"></span>' : ''}
             </div>
             <div class="room-info">
               <div class="room-top">
-                <span class="room-name">${escapeHTML(r.partner.nickname)}</span>
-                <span class="room-time">${formatTime(r.last_message?.created_at || r.updated_at)}</span>
+                <span class="room-name">${escapeHTML(r.partner.nickname)}${verified}</span>
+                <span class="room-time">${formatRoomTime(r.last_message?.created_at || r.updated_at)}</span>
               </div>
               <div class="room-preview-row">
                 ${miniBadge}
@@ -470,33 +658,35 @@
       .join('');
   }
 
-  async function openRoom(roomId) {
+  async function openRoom(roomId, { silentSync = false } = {}) {
     try {
       const { room, messages } = await window.RamAPI.get(`/api/rooms/${roomId}/messages`);
       state.activeRoomId = room.id;
       state.activeRoom = room;
-      state.messages = messages;
+      state.messages = messages || [];
       if (state.unreadByRoom[room.id]) {
         delete state.unreadByRoom[room.id];
       }
 
-      // Update local rooms cache
       const idx = state.rooms.findIndex((r) => r.id === room.id);
       if (idx >= 0) state.rooms[idx] = room;
       else state.rooms.unshift(room);
 
-      $('chat-empty-state').classList.add('hidden');
-      $('chat-active-panel').classList.remove('hidden');
-      document.querySelector('.chat-workspace').classList.add('thread-open');
-      $('typing-indicator').classList.add('hidden');
+      $('chat-empty-state')?.classList.add('hidden');
+      $('chat-active-panel')?.classList.remove('hidden');
+      if (!silentSync) {
+        document.querySelector('.chat-workspace')?.classList.add('thread-open');
+        closeThreadMoreMenu();
+      }
+      $('typing-indicator')?.classList.add('hidden');
 
       renderRoomList();
       updateChatBadge();
       renderActiveRoomHeader();
       renderMessages();
-      if (window.innerWidth > 820) $('chat-input').focus();
+      if (!silentSync && window.innerWidth > 820) $('chat-input')?.focus();
     } catch (err) {
-      showToast(err.message, 'error');
+      if (!silentSync) showToast(err.message, 'error');
     }
   }
 
@@ -505,8 +695,9 @@
     if (!r) return;
 
     $('thread-avatar').innerHTML = window.RamAvatar.renderSVG(r.partner.avatar);
-    $('thread-name').textContent = r.partner.nickname;
+    $('thread-name').innerHTML = `${escapeHTML(r.partner.nickname)}${!r.is_blind_locked ? verifiedBadgeHTML(r.partner.is_verified) : ''}`;
 
+    const partnerTrigger = $('thread-partner-trigger');
     const modeTag = $('thread-mode-tag');
     const revealBtn = $('btn-reveal-profile');
     const viewProfileBtn = $('btn-view-partner-profile');
@@ -514,9 +705,11 @@
     const banner = $('blind-status-banner');
 
     if (r.is_blind_locked) {
-      modeTag.textContent = '🎭 Blind Chat';
+      partnerTrigger?.classList.add('locked');
+      if (partnerTrigger) partnerTrigger.title = 'ต้องเปิดโปรไฟล์ตรงกันทั้งคู่ก่อนจึงจะดูโปรไฟล์เต็มได้';
+      modeTag.textContent = 'ไม่เปิดหน้า';
       modeTag.className = 'mode-tag blind';
-      $('thread-subtitle').textContent = `วิทยาเขต${r.partner.campus} • โค้ดเนมของคุณ: ${r.my_codename || '-'}`;
+      $('thread-subtitle').textContent = `วิทยาเขต${r.partner.campus} · โค้ดเนมคุณ: ${r.my_codename || '-'}`;
 
       revealBtn.classList.remove('hidden');
       viewProfileBtn.classList.add('hidden');
@@ -524,20 +717,20 @@
       banner.classList.remove('hidden');
 
       if (r.my_revealed && !r.partner_revealed) {
-        revealBtn.textContent = '⏳ รออีกฝ่ายตกลง...';
+        revealBtn.textContent = 'รออีกฝ่ายตกลง...';
         revealBtn.disabled = true;
-        $('blind-banner-title').textContent = 'คุณส่งคำขอเปิดโปรไฟล์แล้ว!';
-        $('blind-banner-desc').textContent = 'รออีกฝ่ายกดตกลงเพื่อปลดล็อกตัวตนจริงพร้อมกัน';
+        $('blind-banner-title').textContent = 'ส่งคำขอเปิดโปรไฟล์แล้ว';
+        $('blind-banner-desc').textContent = 'รอให้อีกฝ่ายกดตอบรับ ระบบจะเปิดชื่อและคณะของทั้งคู่พร้อมกัน';
       } else if (!r.my_revealed && r.partner_revealed) {
-        revealBtn.textContent = '✨ กดตกลงเปิดโปรไฟล์!';
+        revealBtn.textContent = 'ตกลงเปิดโปรไฟล์';
         revealBtn.disabled = false;
-        $('blind-banner-title').textContent = 'อีกฝ่ายส่งคำขอเปิดโปรไฟล์แล้ว!';
-        $('blind-banner-desc').textContent = 'กดปุ่ม "กดตกลงเปิดโปรไฟล์" เพื่อดูโปรไฟล์จริงของกันและกันทันที';
+        $('blind-banner-title').textContent = 'อีกฝ่ายขอเปิดโปรไฟล์กับคุณ';
+        $('blind-banner-desc').textContent = 'กดปุ่ม "ตกลงเปิดโปรไฟล์" ด้านขวาบนเพื่อทำความรู้จักตัวจริงกันได้เลย';
       } else {
-        revealBtn.textContent = '🔓 ขอเปิดโปรไฟล์';
+        revealBtn.textContent = 'ขอเปิดโปรไฟล์';
         revealBtn.disabled = false;
-        $('blind-banner-title').textContent = 'โหมดสุ่มแชทไม่เปิดหน้า (Blind Chat)';
-        $('blind-banner-desc').textContent = 'ซ่อนชื่อจริง คณะ และ IG/LINE อยู่ — คุยจนคลิกแล้วค่อยกดปลดล็อกพร้อมกัน';
+        $('blind-banner-title').textContent = 'โหมดไม่เปิดหน้า';
+        $('blind-banner-desc').textContent = 'คุยผ่านอวตาร์ไปก่อน ถ้าคุยถูกคอค่อยกดขอเปิดโปรไฟล์พร้อมกัน';
       }
 
       const hints = (r.partner.interests || [])
@@ -545,48 +738,82 @@
         .join('');
       $('blind-banner-interests').innerHTML = hints;
     } else {
+      partnerTrigger?.classList.remove('locked');
+      if (partnerTrigger) partnerTrigger.title = 'แตะเพื่อดูข้อมูลโปรไฟล์';
       banner.classList.add('hidden');
       revealBtn.classList.add('hidden');
       endBlindBtn.classList.add('hidden');
       viewProfileBtn.classList.remove('hidden');
 
       if (r.type === 'blind') {
-        modeTag.textContent = '🔓 ปลดล็อกแล้ว';
+        modeTag.textContent = 'เปิดโปรไฟล์แล้ว';
         modeTag.className = 'mode-tag unlocked';
       } else {
         modeTag.className = 'mode-tag hidden';
       }
 
-      $('thread-subtitle').textContent = `${r.partner.faculty} • ${r.partner.campus} • ${r.partner.year_label}`;
+      const onlineText = r.partner.is_online ? 'ออนไลน์ · ' : '';
+      $('thread-subtitle').textContent = `${onlineText}${r.partner.faculty} · ${r.partner.campus} · ${r.partner.year_label}`;
     }
+  }
+
+  function isSameCluster(mA, mB) {
+    if (!mA || !mB) return false;
+    if (mA.msg_type === 'system' || mB.msg_type === 'system') return false;
+    if (Number(mA.sender_id) !== Number(mB.sender_id)) return false;
+    const dA = parseISO(mA.created_at);
+    const dB = parseISO(mB.created_at);
+    if (!dA || !dB) return false;
+    return Math.abs(dB.getTime() - dA.getTime()) < 180000;
   }
 
   function renderMessages() {
     const feed = $('message-feed');
     const r = state.activeRoom;
-    if (!r) return;
+    if (!feed || !r || !state.user) return;
 
-    feed.innerHTML = state.messages
-      .map((m) => {
+    const list = state.messages;
+    feed.innerHTML = list
+      .map((m, idx) => {
         if (m.msg_type === 'system') {
           return `<div class="msg-system">${escapeHTML(m.content)}</div>`;
         }
-        const isMine = m.sender_id === state.user.id;
+        const isMine = Number(m.sender_id) === Number(state.user.id);
         const senderAvatar = isMine ? state.user.avatar : r.partner.avatar;
+        const groupedWithPrev = isSameCluster(list[idx - 1], m);
+        const groupedWithNext = isSameCluster(m, list[idx + 1]);
 
         let bodyHTML = '';
         if (m.msg_type === 'sticker') {
           bodyHTML = window.RamAvatar.renderSticker(senderAvatar, m.content);
         } else {
-          bodyHTML = `<div class="msg-bubble ${m.msg_type === 'icebreaker' ? 'icebreaker' : ''}">${escapeHTML(m.content)}</div>`;
+          const extraCls = [
+            m.msg_type === 'icebreaker' ? 'icebreaker' : '',
+            m.pending ? 'pending' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          bodyHTML = `<div class="msg-bubble ${extraCls}">${escapeHTML(m.content)}</div>`;
         }
 
+        const avatarCell = !isMine
+          ? !groupedWithNext
+            ? `<div class="avatar-slot xs">${window.RamAvatar.renderSVG(senderAvatar)}</div>`
+            : '<div class="msg-avatar-spacer"></div>'
+          : '';
+
+        const timeLabel = m.pending
+          ? '<span class="msg-time">กำลังส่ง...</span>'
+          : !groupedWithNext
+            ? `<span class="msg-time">${formatClockTime(m.created_at)}</span>`
+            : '';
+
         return `
-          <div class="msg-row ${isMine ? 'mine' : 'theirs'}">
-            ${!isMine ? `<div class="avatar-slot xs">${window.RamAvatar.renderSVG(senderAvatar)}</div>` : ''}
+          <div class="msg-row ${isMine ? 'mine' : 'theirs'} ${groupedWithPrev ? 'grouped' : ''}">
+            ${avatarCell}
             <div class="msg-bubble-col">
               ${bodyHTML}
-              <span class="msg-time">${formatTime(m.created_at)}</span>
+              ${timeLabel}
             </div>
           </div>
         `;
@@ -596,24 +823,46 @@
     feed.scrollTop = feed.scrollHeight;
   }
 
-  async function sendChatMessage(content, msgType = 'text') {
-    if (!state.activeRoomId || !content.trim()) return;
+  async function sendChatMessage(content, msgType = 'text', { restoreInputOnFail = false } = {}) {
+    const roomId = state.activeRoomId;
+    const clean = String(content || '').trim();
+    if (!roomId || !clean || !state.user) return;
+
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const optimisticMsg = {
+      id: tempId,
+      room_id: roomId,
+      sender_id: state.user.id,
+      content: clean,
+      msg_type: msgType,
+      created_at: new Date().toISOString(),
+      pending: true,
+    };
+
+    state.messages.push(optimisticMsg);
+    renderMessages();
+
     try {
-      const { message, peer_reply, room } = await window.RamAPI.post(
-        `/api/rooms/${state.activeRoomId}/messages`,
-        { content: content.trim(), msg_type: msgType }
-      );
+      const { message, room } = await window.RamAPI.post(`/api/rooms/${roomId}/messages`, {
+        content: clean,
+        msg_type: msgType,
+      });
+      state.messages = state.messages.filter((m) => m.id !== tempId);
       appendMessageIfNew(room, message);
-      if (peer_reply) {
-        setTimeout(() => appendMessageIfNew(room, peer_reply), 450);
-      }
     } catch (err) {
-      showToast(err.message, 'error');
+      state.messages = state.messages.filter((m) => m.id !== tempId);
+      renderMessages();
+      if (restoreInputOnFail && $('chat-input')) {
+        const input = $('chat-input');
+        input.value = input.value ? `${clean} ${input.value}` : clean;
+        input.focus();
+      }
+      showToast(err.message || 'ส่งข้อความไม่สำเร็จ กรุณาลองใหม่', 'error');
     }
   }
 
   function appendMessageIfNew(room, message) {
-    // Update rooms list order
+    if (!room || !message) return;
     const idx = state.rooms.findIndex((r) => r.id === room.id);
     if (idx >= 0) state.rooms.splice(idx, 1);
     state.rooms.unshift(room);
@@ -622,16 +871,16 @@
 
     if (state.activeRoomId === room.id) {
       state.activeRoom = room;
-      if (!state.messages.some((m) => m.id === message.id)) {
+      if (!state.messages.some((m) => Number(m.id) === Number(message.id))) {
         state.messages.push(message);
-        renderMessages();
       }
+      renderMessages();
       renderActiveRoomHeader();
     }
   }
 
   function renderStickerDrawer() {
-    if (!state.user) return;
+    if (!state.user || !$('sticker-grid')) return;
     $('sticker-grid').innerHTML = window.RamAvatar.STICKERS.map(
       (st) => `
         <button type="button" class="sticker-pick-btn" data-sticker-id="${st.id}" title="${escapeHTML(st.label)}">
@@ -642,56 +891,106 @@
   }
 
   function renderIcebreakerDrawer() {
+    if (!$('icebreaker-list')) return;
     $('icebreaker-list').innerHTML = RU_ICEBREAKERS.map(
       (q) => `<button type="button" class="icebreaker-btn" data-icebreaker="${escapeHTML(q)}">${escapeHTML(q)}</button>`
     ).join('');
   }
 
-  function openPartnerProfileModal(partner) {
+  function openPartnerProfileModal(partner, opts = {}) {
     if (!partner || partner.is_hidden) return;
     const interestsHTML = (partner.interests || [])
       .map((t) => `<span class="interest-chip">#${escapeHTML(t)}</span>`)
       .join('');
 
+    const canDirectChat =
+      partner.id &&
+      state.user &&
+      Number(partner.id) !== Number(state.user.id) &&
+      !opts.inRoomId;
+
     $('modal-body').innerHTML = `
       <div class="modal-profile-center">
         <div class="avatar-slot xl">${window.RamAvatar.renderSVG(partner.avatar)}</div>
-        <h2 id="modal-partner-name">${escapeHTML(partner.nickname)}</h2>
-        <p>${escapeHTML(partner.faculty)} • ${escapeHTML(partner.campus)} • ${escapeHTML(partner.year_label)}</p>
-        <span class="intent-badge ${escapeHTML(partner.intent)}">${escapeHTML(INTENT_LABELS[partner.intent] || 'เพื่อน / คุย')}</span>
+        <h2 id="modal-partner-name">${escapeHTML(partner.nickname)}${verifiedBadgeHTML(partner.is_verified)}</h2>
+        <p>${escapeHTML(partner.faculty || '')} · ${escapeHTML(partner.campus || '')}${partner.year_label ? ` · ${escapeHTML(partner.year_label)}` : ''}</p>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          <span class="intent-badge ${escapeHTML(partner.intent || 'all')}">${escapeHTML(INTENT_LABELS[partner.intent] || 'เพื่อน / คนคุย')}</span>
+          ${partner.is_online ? '<span class="status-pill resolved">ออนไลน์ตอนนี้</span>' : ''}
+        </div>
         ${partner.bio ? `<p style="margin-top:6px;">${escapeHTML(partner.bio)}</p>` : ''}
-        ${interestsHTML ? `<div class="tag-row" style="justify-content:center;margin-top:4px;">${interestsHTML}</div>` : ''}
+        ${interestsHTML ? `<div class="tag-row" style="justify-content:center;margin-top:6px;">${interestsHTML}</div>` : ''}
         ${partner.social_handle ? `<div class="modal-social-box">ช่องทางติดต่อ: ${escapeHTML(partner.social_handle)}</div>` : ''}
+        ${
+          canDirectChat
+            ? `<div style="display:flex;gap:8px;width:100%;margin-top:12px;">
+                <button type="button" class="btn btn-primary btn-block" id="btn-modal-start-chat" data-uid="${partner.id}">ทักแชทเลย</button>
+                <button type="button" class="btn btn-secondary" id="btn-modal-report-user" data-uid="${partner.id}">แจ้งปัญหา</button>
+              </div>`
+            : ''
+        }
       </div>
     `;
     $('profile-modal').classList.remove('hidden');
+
+    $('btn-modal-start-chat')?.addEventListener('click', async () => {
+      $('profile-modal').classList.add('hidden');
+      try {
+        const { room } = await window.RamAPI.post('/api/rooms/direct', {
+          targetUserId: Number(partner.id),
+        });
+        switchView('chat');
+        await openRoom(room.id);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    $('btn-modal-report-user')?.addEventListener('click', () => {
+      $('profile-modal').classList.add('hidden');
+      openReportModal({ targetUserId: Number(partner.id), targetPostId: null });
+    });
+  }
+
+  async function openUserProfileById(userId) {
+    if (!userId) return;
+    try {
+      const { user } = await window.RamAPI.get(`/api/users/${Number(userId)}`);
+      if (user) openPartnerProfileModal(user);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function openReportModal(target) {
+    state.pendingReportTarget = target;
+    $('report-modal')?.classList.remove('hidden');
   }
 
   // ---------------- Blind Chat Queue ----------------
   async function startBlindQueue() {
     state.inBlindQueue = true;
-    $('blind-queue-panel').classList.remove('hidden');
-    $('btn-start-blind-queue').classList.add('hidden');
-    $('blind-mystery-ring').classList.add('searching');
+    state.blindQueueStartedAt = Date.now();
+    startBlindQueueClock();
+    syncBlindQueueUI();
 
     const sent = window.RamAPI.ws.send({
       type: 'blind_join',
       mode: state.blindMode,
       campus: state.blindCampus,
     });
+
     if (!sent) {
-      // Serverless HTTP fallback (e.g., on Vercel)
       try {
         const res = await window.RamAPI.post('/api/blind/match', {
           mode: state.blindMode,
           campus: state.blindCampus,
         });
-        state.inBlindQueue = false;
-        $('blind-queue-panel').classList.add('hidden');
-        $('btn-start-blind-queue').classList.remove('hidden');
-        $('blind-mystery-ring').classList.remove('searching');
         if (res.room) {
-          showToast(`จับคู่ Blind Chat สำเร็จ! พบกับ ${res.room.partner.nickname} 🎭`, 'gold');
+          state.inBlindQueue = false;
+          stopBlindQueueClock();
+          syncBlindQueueUI();
+          showToast(`จับคู่สำเร็จ พบกับ ${res.room.partner.nickname}`, 'gold');
           switchView('chat');
           await openRoom(res.room.id);
         }
@@ -704,32 +1003,53 @@
 
   function cancelBlindQueue() {
     state.inBlindQueue = false;
-    $('blind-queue-panel').classList.add('hidden');
-    $('btn-start-blind-queue').classList.remove('hidden');
-    $('blind-mystery-ring').classList.remove('searching');
+    stopBlindQueueClock();
+    syncBlindQueueUI();
     window.RamAPI.ws.send({ type: 'blind_leave' });
   }
 
-  // ---------------- Discover (Friends / Dating) ----------------
-  async function loadDiscover() {
-    const intent = $('discover-intent-filter').value;
-    const campus = $('discover-campus-filter').value;
-    const q = $('discover-search').value.trim();
+  // ---------------- Discover (Friends / Study / Dating) ----------------
+  async function loadDiscover(reset = true) {
+    if (state.discoverLoading) return;
+    state.discoverLoading = true;
 
-    const params = new URLSearchParams({ intent, campus, q });
+    const intent = $('discover-intent-filter')?.value || 'all';
+    const campus = $('discover-campus-filter')?.value || 'all';
+    const q = $('discover-search')?.value.trim() || '';
+    const offset = reset ? 0 : state.discoverUsers.length;
+
+    const params = new URLSearchParams({
+      intent,
+      campus,
+      q,
+      limit: String(DISCOVER_PAGE_SIZE),
+      offset: String(offset),
+    });
+
     try {
-      const { users } = await window.RamAPI.get(`/api/users/discover?${params.toString()}`);
-      state.discoverUsers = users;
+      const { users, has_more } = await window.RamAPI.get(`/api/users/discover?${params.toString()}`);
+      state.discoverUsers = reset ? users : [...state.discoverUsers, ...users];
+      state.discoverHasMore = Boolean(has_more);
       renderDiscoverGrid();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      state.discoverLoading = false;
     }
   }
 
   function renderDiscoverGrid() {
     const grid = $('discover-grid');
+    const moreBtn = $('btn-discover-more');
+    if (!grid) return;
+
+    moreBtn?.classList.toggle('hidden', !state.discoverHasMore);
+
     if (!state.discoverUsers.length) {
-      grid.innerHTML = `<p style="color:var(--ink-muted);">ไม่พบเพื่อนนักศึกษาตามตัวกรองนี้ ลองเปลี่ยนวิทยาเขตหรือเป้าหมายดูนะ</p>`;
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;padding:36px 16px;text-align:center;color:var(--ink-muted);">
+          ไม่พบเพื่อนนักศึกษาตามตัวกรองนี้ ลองล้างคำค้นหาหรือเลือกทุกวิทยาเขตดูนะ
+        </div>`;
       return;
     }
 
@@ -739,67 +1059,115 @@
           .slice(0, 4)
           .map((t) => `<span class="interest-chip">#${escapeHTML(t)}</span>`)
           .join('');
+
+        const primaryFriendMode = u.intent === 'study' ? 'study' : 'friend';
+        const primaryFriendLabel = u.intent === 'study' ? 'ชวนติวสอบ' : 'ทักหาเพื่อน';
+
+        const actionsHTML = u.waved_by_me
+          ? `<button type="button" class="btn btn-primary btn-sm btn-open-direct" data-uid="${u.id}">เปิดห้องแชท</button>`
+          : `
+              <button type="button" class="btn btn-secondary btn-sm btn-wave" data-uid="${u.id}" data-mode="${primaryFriendMode}">
+                ${primaryFriendLabel}
+              </button>
+              <button type="button" class="btn btn-rose btn-sm btn-wave" data-uid="${u.id}" data-mode="dating">
+                ชวนคุย
+              </button>
+            `;
+
         return `
           <article class="person-card">
-            <div class="person-head">
+            <button type="button" class="person-head-btn" data-view-uid="${u.id}" title="ดูโปรไฟล์เต็ม">
               <div class="room-avatar-wrap">
                 <div class="avatar-slot md">${window.RamAvatar.renderSVG(u.avatar)}</div>
                 ${u.is_online ? '<span class="online-dot"></span>' : ''}
               </div>
-              <div>
+              <div style="min-width:0;flex:1;">
                 <div class="person-title">
-                  <h3>${escapeHTML(u.nickname)}</h3>
-                  <span class="intent-badge ${escapeHTML(u.intent)}">${escapeHTML(INTENT_LABELS[u.intent] || 'ได้หมด')}</span>
+                  <h3>${escapeHTML(u.nickname)}${verifiedBadgeHTML(u.is_verified)}</h3>
+                  <span class="intent-badge ${escapeHTML(u.intent)}">${escapeHTML(INTENT_LABELS[u.intent] || 'เพื่อน / คนคุย')}</span>
                 </div>
-                <div class="person-meta">${escapeHTML(u.faculty)} • ${escapeHTML(u.campus)} (${escapeHTML(u.year_label)})</div>
+                <div class="person-meta">${escapeHTML(u.faculty)} · ${escapeHTML(u.campus)} (${escapeHTML(u.year_label)})</div>
               </div>
-            </div>
-            <p class="person-bio">${escapeHTML(u.bio || 'ยังไม่ได้เขียนแนะนำตัว')}</p>
-            <div class="tag-row">${tags}</div>
-            <div class="person-actions">
-              <button type="button" class="btn btn-secondary btn-sm btn-wave" data-uid="${u.id}" data-mode="friend">
-                👋 หาเพื่อน
-              </button>
-              <button type="button" class="btn btn-rose btn-sm btn-wave" data-uid="${u.id}" data-mode="dating">
-                💛 ส่งหัวใจ
-              </button>
-            </div>
+            </button>
+            <p class="person-bio">${escapeHTML(u.bio || 'ยังไม่ได้เขียนคำแนะนำตัว — ทักมาคุยทำความรู้จักกันได้นะ')}</p>
+            ${tags ? `<div class="tag-row">${tags}</div>` : ''}
+            <div class="person-actions">${actionsHTML}</div>
           </article>
         `;
       })
       .join('');
   }
 
-  // ---------------- Community Feed ----------------
-  async function loadPosts() {
+  // ---------------- Community Board ----------------
+  function expandComposer() {
+    $('composer-collapsed-bar')?.classList.add('hidden');
+    $('post-composer')?.classList.remove('hidden');
+    if (state.postCategory !== 'ทั้งหมด' && $('post-category')) {
+      $('post-category').value = state.postCategory;
+    }
+    setTimeout(() => $('post-content')?.focus(), 40);
+  }
+
+  function collapseComposer() {
+    $('post-composer')?.classList.add('hidden');
+    $('composer-collapsed-bar')?.classList.remove('hidden');
+  }
+
+  async function loadPosts(reset = true) {
+    if (state.postsLoading) return;
+    state.postsLoading = true;
+
+    const params = new URLSearchParams({
+      category: state.postCategory,
+      limit: String(POSTS_PAGE_SIZE),
+    });
+    if (!reset && state.postsNextCursor) {
+      params.set('before', String(state.postsNextCursor));
+    }
+
     try {
-      const { posts } = await window.RamAPI.get(
-        `/api/posts?category=${encodeURIComponent(state.postCategory)}`
+      const { posts, has_more, next_cursor } = await window.RamAPI.get(
+        `/api/posts?${params.toString()}`
       );
-      state.posts = posts;
+      state.posts = reset ? posts : [...state.posts, ...posts];
+      state.postsHasMore = Boolean(has_more);
+      state.postsNextCursor = next_cursor || null;
       renderPosts();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      state.postsLoading = false;
     }
   }
 
   function renderPosts() {
     const feed = $('community-feed');
+    const moreBtn = $('btn-posts-more');
+    if (!feed || !state.user) return;
+
+    moreBtn?.classList.toggle('hidden', !state.postsHasMore);
+
     if (!state.posts.length) {
-      feed.innerHTML = `<p style="text-align:center;color:var(--ink-muted);padding:28px;">ยังไม่มีโพสต์ในหมวดนี้ มาเป็นคนแรกที่โพสต์กันเลย!</p>`;
+      feed.innerHTML = `
+        <div style="text-align:center;color:var(--ink-muted);padding:36px 16px;">
+          ยังไม่มีโพสต์ในหมวดนี้ ลองเขียนโพสต์ชวนเพื่อนคุยด้านล่างได้เลย
+        </div>`;
       return;
     }
 
     feed.innerHTML = state.posts
       .map((p) => {
-        const canChatAuthor = !p.author.is_anonymous && p.author.id && p.author.id !== state.user.id;
+        const isAnon = Boolean(p.author.is_anonymous);
+        const authorClickable = !isAnon && p.author.id;
+        const canChatAuthor = !isAnon && p.author.id && Number(p.author.id) !== Number(state.user.id);
+
         const commentsHTML = (p.comments || [])
           .map(
             (c) => `
               <div class="comment-item">
                 <div class="avatar-slot xs">${window.RamAvatar.renderSVG(c.author.avatar)}</div>
                 <div class="comment-content">
-                  <strong>${escapeHTML(c.author.nickname)}</strong>
+                  <strong>${escapeHTML(c.author.nickname)}${verifiedBadgeHTML(c.author.is_verified)}</strong>
                   <span>${escapeHTML(c.content)}</span>
                 </div>
               </div>
@@ -810,31 +1178,42 @@
         return `
           <article class="post-card" data-post-id="${p.id}">
             <div class="post-header">
-              <div class="post-author">
+              <button type="button" class="post-author-btn ${authorClickable ? '' : 'static'}" ${authorClickable ? `data-view-uid="${p.author.id}"` : ''}>
                 <div class="avatar-slot sm">${window.RamAvatar.renderSVG(p.author.avatar)}</div>
                 <div>
-                  <div class="post-author-name">${escapeHTML(p.author.nickname)}</div>
-                  <div class="post-author-meta">${escapeHTML(p.author.faculty)} • ${escapeHTML(p.author.campus)} • ${formatTime(p.created_at)}</div>
+                  <div class="post-author-name">${escapeHTML(p.author.nickname)}${verifiedBadgeHTML(p.author.is_verified)}</div>
+                  <div class="post-author-meta">${escapeHTML(p.author.faculty)} · ${escapeHTML(p.author.campus)} · ${formatRelativeTime(p.created_at)}</div>
                 </div>
+              </button>
+              <div class="post-head-right">
+                <span class="post-cat-tag">${escapeHTML(p.category)}</span>
               </div>
-              <span class="post-cat-tag">${escapeHTML(p.category)}</span>
             </div>
             <p class="post-body">${escapeHTML(p.content)}</p>
             <div class="post-actions">
               <button type="button" class="post-action-btn btn-like-post ${p.liked_by_me ? 'liked' : ''}" data-post-id="${p.id}">
-                ${p.liked_by_me ? '❤️' : '🤍'} <span>${p.like_count}</span>
+                ${p.liked_by_me ? SVG_HEART_SOLID : SVG_HEART_OUTLINE}
+                <span>ถูกใจ ${p.like_count > 0 ? p.like_count : ''}</span>
               </button>
-              <span class="post-action-btn" style="cursor:default;">💬 ${p.comments.length} ความคิดเห็น</span>
+              <button type="button" class="post-action-btn btn-focus-comment" data-post-id="${p.id}">
+                ${SVG_COMMENT}
+                <span>ความเห็น ${p.comments.length > 0 ? p.comments.length : ''}</span>
+              </button>
               ${
                 canChatAuthor
-                  ? `<button type="button" class="post-action-btn btn-chat-author" data-uid="${p.author.id}" style="margin-left:auto;color:var(--ru-navy);">ทักแชท →</button>`
+                  ? `<button type="button" class="post-action-btn btn-chat-author" data-uid="${p.author.id}" style="margin-left:auto;color:var(--ru-navy);">ทักแชท</button>`
                   : ''
+              }
+              ${
+                p.can_delete
+                  ? `<button type="button" class="post-action-btn danger btn-delete-post" data-post-id="${p.id}" style="${canChatAuthor ? '' : 'margin-left:auto;'}">ลบโพสต์</button>`
+                  : `<button type="button" class="post-action-btn btn-report-post" data-post-id="${p.id}" style="${canChatAuthor ? '' : 'margin-left:auto;'}font-weight:500;color:var(--ink-muted);">แจ้งปัญหา</button>`
               }
             </div>
             <div class="post-comments">
               ${commentsHTML}
               <form class="comment-form" data-post-id="${p.id}">
-                <input type="text" placeholder="เขียนความคิดเห็น..." required />
+                <input type="text" placeholder="แสดงความคิดเห็น..." maxlength="300" required />
                 <button type="submit" class="btn btn-secondary btn-sm">ส่ง</button>
               </form>
             </div>
@@ -846,15 +1225,23 @@
 
   // ---------------- Avatar Studio ----------------
   function renderAvatarStudio() {
+    if (!state.user) return;
     if (!state.studioAvatar) state.studioAvatar = { ...state.user.avatar };
 
     $('studio-live-avatar').innerHTML = window.RamAvatar.renderSVG(state.studioAvatar);
     $('studio-preview-name').textContent = state.user.nickname;
-    $('studio-preview-sub').textContent = `${state.user.faculty} • ${state.user.campus}`;
+    $('studio-preview-sub').textContent = `${state.user.faculty} · ${state.user.campus}`;
 
-    $('studio-sticker-samples').innerHTML = window.RamAvatar.STICKERS.map((st) =>
-      window.RamAvatar.renderSticker(state.studioAvatar, st.id)
-    ).join('');
+    const isDirty = JSON.stringify(state.studioAvatar) !== JSON.stringify(state.user.avatar);
+    if ($('btn-studio-save')) {
+      $('btn-studio-save').textContent = isDirty ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกอวตาร์';
+    }
+
+    if ($('studio-sticker-samples')) {
+      $('studio-sticker-samples').innerHTML = window.RamAvatar.STICKERS.map((st) =>
+        window.RamAvatar.renderSticker(state.studioAvatar, st.id)
+      ).join('');
+    }
 
     $('studio-part-tabs').innerHTML = STUDIO_PARTS.map(
       (part) => `
@@ -888,15 +1275,36 @@
   }
 
   // ---------------- Profile Editor ----------------
+  function setProfileDirty(dirty, savedMessage) {
+    state.profileDirty = dirty;
+    const hint = $('prof-dirty-hint');
+    if (!hint) return;
+    if (dirty) {
+      hint.textContent = 'มีการแก้ไขที่ยังไม่ได้บันทึก';
+      hint.classList.add('unsaved');
+    } else {
+      hint.textContent = savedMessage || 'ข้อมูลโปรไฟล์เป็นปัจจุบัน';
+      hint.classList.remove('unsaved');
+    }
+  }
+
+  function updateBioCounter() {
+    const bio = $('prof-bio');
+    const counter = $('prof-bio-count');
+    if (bio && counter) {
+      counter.textContent = `${bio.value.length}/280`;
+    }
+  }
+
   function renderProfileEditor() {
     const u = state.user;
     if (!u) return;
     state.profileInterests = [...(u.interests || [])];
 
     $('profile-avatar-preview').innerHTML = window.RamAvatar.renderSVG(u.avatar);
-    $('profile-display-nick').textContent = u.nickname;
-    $('profile-display-meta').textContent = `${u.faculty} • ${u.campus} • ${u.year_label}`;
-    $('profile-display-handle').textContent = `@${u.username} • ${u.email || ''}`;
+    $('profile-display-nick').innerHTML = `${escapeHTML(u.nickname)}${verifiedBadgeHTML(u.is_verified)}`;
+    $('profile-display-meta').textContent = `${u.faculty} · ${u.campus} · ${u.year_label}`;
+    $('profile-display-handle').textContent = `@${u.username}${u.email ? ` · ${u.email}` : ''}`;
 
     $('prof-nickname').value = u.nickname || '';
     $('prof-faculty').value = u.faculty || RU_FACULTIES[0];
@@ -907,7 +1315,9 @@
     $('prof-bio').value = u.bio || '';
     $('prof-allow-blind').checked = Boolean(u.allow_blind_chat);
 
+    updateBioCounter();
     renderProfileInterestTags();
+    setProfileDirty(false);
   }
 
   function renderProfileInterestTags() {
@@ -922,25 +1332,48 @@
 
   // ---------------- Realtime WebSocket Handlers ----------------
   function bindRealtimeEvents() {
+    window.RamAPI.ws.on('open', () => {
+      if (!state.user) return;
+      if (state.inBlindQueue) {
+        window.RamAPI.ws.send({
+          type: 'blind_join',
+          mode: state.blindMode,
+          campus: state.blindCampus,
+        });
+      }
+      loadRooms();
+      if (state.activeRoomId) {
+        openRoom(state.activeRoomId, { silentSync: true });
+      }
+    });
+
     window.RamAPI.ws.on('presence', (data) => {
-      $('online-count-label').textContent = `ออนไลน์ ${data.online_count} คน`;
+      state.onlineCount = Number(data.online_count || 0);
+      state.queueCount = Number(data.queue_count || 0);
+      updatePresenceUI();
+    });
+
+    window.RamAPI.ws.on('blind_queue_status', (data) => {
+      if (typeof data.queue_count === 'number') {
+        state.queueCount = data.queue_count;
+        updatePresenceUI();
+      }
     });
 
     window.RamAPI.ws.on('blind_matched', async (data) => {
       state.inBlindQueue = false;
-      $('blind-queue-panel').classList.add('hidden');
-      $('btn-start-blind-queue').classList.remove('hidden');
-      $('blind-mystery-ring').classList.remove('searching');
+      stopBlindQueueClock();
+      syncBlindQueueUI();
 
       playMessageChime();
-      showMessagePopup(data.room, 'จับคู่สุ่มแชท Blind Chat สำเร็จ! แตะเพื่อเริ่มคุย 🎭');
+      showMessagePopup(data.room, 'จับคู่สุ่มคุยสำเร็จ แตะเพื่อเริ่มทักทาย');
       switchView('chat');
       await openRoom(data.room.id);
     });
 
     window.RamAPI.ws.on('blind_timeout', (data) => {
       cancelBlindQueue();
-      showToast(data.message || 'ไม่พบคู่สุ่มในขณะนี้', 'error');
+      showToast(data.message || 'ยังไม่พบคู่สุ่มในขณะนี้', 'error');
     });
 
     window.RamAPI.ws.on('new_message', (data) => {
@@ -951,6 +1384,7 @@
     window.RamAPI.ws.on('typing', (data) => {
       if (data.room_id !== state.activeRoomId || data.user_id === state.user?.id) return;
       const el = $('typing-indicator');
+      if (!el) return;
       if (data.is_typing) {
         $('typing-text').textContent = `${state.activeRoom?.partner.nickname || 'อีกฝ่าย'} กำลังพิมพ์...`;
         el.classList.remove('hidden');
@@ -969,8 +1403,8 @@
       if (state.activeRoomId === data.room.id) {
         state.activeRoom = data.room;
         renderActiveRoomHeader();
-        showToast(`ปลดล็อกโปรไฟล์สำเร็จ! ยินดีที่ได้รู้จัก ${data.room.partner.nickname} 🎉`, 'success');
-        openPartnerProfileModal(data.room.partner);
+        showToast(`เปิดโปรไฟล์สำเร็จ ยินดีที่ได้รู้จัก ${data.room.partner.nickname}`, 'success');
+        openPartnerProfileModal(data.room.partner, { inRoomId: data.room.id });
       }
     });
 
@@ -986,27 +1420,31 @@
 
     window.RamAPI.ws.on('room_ended', (data) => {
       state.rooms = state.rooms.filter((r) => r.id !== data.room.id);
+      delete state.unreadByRoom[data.room.id];
       renderRoomList();
       updateChatBadge();
       if (state.activeRoomId === data.room.id) {
         state.activeRoomId = null;
         state.activeRoom = null;
-        $('chat-active-panel').classList.add('hidden');
-        $('chat-empty-state').classList.remove('hidden');
-        document.querySelector('.chat-workspace').classList.remove('thread-open');
-        showToast('ห้องสุ่มแชทนี้จบลงแล้ว', 'default');
+        $('chat-active-panel')?.classList.add('hidden');
+        $('chat-empty-state')?.classList.remove('hidden');
+        document.querySelector('.chat-workspace')?.classList.remove('thread-open');
+        showToast('ห้องสุ่มคุยนี้สิ้นสุดลงแล้ว');
       }
     });
 
     window.RamAPI.ws.on('announcement', (data) => {
       if (data.announcement) {
+        try {
+          sessionStorage.removeItem('rammate_dismissed_ann');
+        } catch {}
         showAnnouncementBanner(data.announcement);
-        showToast(`📣 ประกาศใหม่: ${data.announcement.title}`, 'gold');
+        showToast(`ประกาศ: ${data.announcement.title}`, 'gold');
       }
     });
 
     window.RamAPI.ws.on('announcement_removed', (data) => {
-      if ($('announcement-banner').dataset.annId === String(data.id)) {
+      if ($('announcement-banner')?.dataset.annId === String(data.id)) {
         $('announcement-banner').classList.add('hidden');
       }
     });
@@ -1021,94 +1459,74 @@
   function bindEvents() {
     renderIcebreakerDrawer();
 
-    // Auth tabs
-    $('tab-login').addEventListener('click', () => {
-      $('tab-login').classList.add('active');
-      $('tab-register').classList.remove('active');
-      $('login-form').classList.remove('hidden');
-      $('register-form').classList.add('hidden');
-    });
-    $('tab-register').addEventListener('click', () => {
-      $('tab-register').classList.add('active');
-      $('tab-login').classList.remove('active');
-      $('register-form').classList.remove('hidden');
-      $('login-form').classList.add('hidden');
+    const activateAuthTab = (mode) => {
+      const isLogin = mode === 'login';
+      $('tab-login')?.classList.toggle('active', isLogin);
+      $('tab-login')?.setAttribute('aria-selected', String(isLogin));
+      $('tab-register')?.classList.toggle('active', !isLogin);
+      $('tab-register')?.setAttribute('aria-selected', String(!isLogin));
+      $('login-form')?.classList.toggle('hidden', !isLogin);
+      $('register-form')?.classList.toggle('hidden', isLogin);
+    };
+
+    $('tab-login')?.addEventListener('click', () => activateAuthTab('login'));
+    $('tab-register')?.addEventListener('click', () => activateAuthTab('register'));
+    $('link-goto-register')?.addEventListener('click', () => {
+      activateAuthTab('register');
+      $('reg-nickname')?.focus();
     });
 
-    $('btn-register-random-avatar').addEventListener('click', () => {
+    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = $(btn.dataset.togglePw);
+        if (!input) return;
+        const reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        btn.textContent = reveal ? 'ซ่อนรหัส' : 'แสดงรหัส';
+      });
+    });
+
+    $('btn-register-random-avatar')?.addEventListener('click', () => {
       state.registerAvatar = window.RamAvatar.random();
       $('register-avatar-preview').innerHTML = window.RamAvatar.renderSVG(state.registerAvatar);
     });
 
     // Login submit
-    $('login-form').addEventListener('submit', async (e) => {
+    $('login-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       $('login-error').classList.add('hidden');
+      const btn = $('btn-login-submit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'กำลังเข้าสู่ระบบ...';
+      }
       try {
         const { user } = await window.RamAPI.post('/api/auth/login', {
           identifier: $('login-identifier').value,
           password: $('login-password').value,
         });
-        showToast(`ยินดีต้อนรับกลับมานะ ${user.nickname}!`, 'success');
-        onAuthenticated(user);
+        showToast(`ยินดีต้อนรับกลับมา ${user.nickname}`, 'success');
+        await onAuthenticated(user);
       } catch (err) {
         $('login-error').textContent = err.message;
         $('login-error').classList.remove('hidden');
-      }
-    });
-
-    $('btn-dismiss-announcement')?.addEventListener('click', () => {
-      $('announcement-banner').classList.add('hidden');
-    });
-
-    // Safety Report & Block controls
-    let pendingReportTarget = { targetUserId: null, targetPostId: null };
-    $('btn-report-partner')?.addEventListener('click', () => {
-      if (!state.activeRoom) return;
-      pendingReportTarget = { targetUserId: state.activeRoom.partner.id, targetPostId: null };
-      $('report-modal').classList.remove('hidden');
-    });
-    $('btn-close-report')?.addEventListener('click', () => $('report-modal').classList.add('hidden'));
-    $('report-modal')?.addEventListener('click', (e) => {
-      if (e.target === $('report-modal')) $('report-modal').classList.add('hidden');
-    });
-    $('report-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await window.RamAPI.post('/api/reports', {
-          ...pendingReportTarget,
-          reason: $('report-reason').value,
-          details: $('report-details').value,
-        });
-        $('report-details').value = '';
-        $('report-modal').classList.add('hidden');
-        showToast('ส่งรายงานถึงแอดมินเรียบร้อย ขอบคุณที่ช่วยดูแลคอมมูครับ 🛡️', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
-    $('btn-block-partner')?.addEventListener('click', async () => {
-      if (!state.activeRoom) return;
-      if (!window.confirm('ต้องการบล็อกผู้ใช้นี้ใช่ไหม? ระบบจะปิดห้องแชทและซ่อนผู้ใช้นี้ออกจากแอปของคุณ')) return;
-      try {
-        await window.RamAPI.post(`/api/users/${state.activeRoom.partner.id}/block`, {});
-        state.rooms = state.rooms.filter((r) => r.id !== state.activeRoomId);
-        state.activeRoomId = null;
-        state.activeRoom = null;
-        $('chat-active-panel').classList.add('hidden');
-        $('chat-empty-state').classList.remove('hidden');
-        renderRoomList();
-        showToast('บล็อกผู้ใช้เรียบร้อยแล้ว');
-      } catch (err) {
-        showToast(err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'เข้าสู่ระบบ';
+        }
       }
     });
 
     // Register submit
-    $('register-form').addEventListener('submit', async (e) => {
+    $('register-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       $('register-error').classList.add('hidden');
+      const btn = $('btn-register-submit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'กำลังสร้างโปรไฟล์...';
+      }
       try {
         const { user } = await window.RamAPI.post('/api/auth/register', {
           nickname: $('reg-nickname').value,
@@ -1121,35 +1539,67 @@
           intent: $('reg-intent').value,
           avatar: state.registerAvatar,
         });
-        showToast(`สร้างบัญชีสำเร็จ! ยินดีต้อนรับ ${user.nickname} 🎉`, 'success');
-        onAuthenticated(user);
+        showToast(`สร้างโปรไฟล์เรียบร้อย ยินดีต้อนรับ ${user.nickname}`, 'success');
+        await onAuthenticated(user);
       } catch (err) {
         $('register-error').textContent = err.message;
         $('register-error').classList.remove('hidden');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'สร้างโปรไฟล์เข้าใช้งาน';
+        }
       }
     });
 
-    // Logout
-    $('btn-logout').addEventListener('click', async () => {
-      await window.RamAPI.post('/api/auth/logout', {});
-      state.activeRoomId = null;
-      state.activeRoom = null;
-      state.rooms = [];
-      showToast('ออกจากระบบเรียบร้อย');
-      showAuthScreen();
+    $('btn-dismiss-announcement')?.addEventListener('click', () => {
+      const banner = $('announcement-banner');
+      if (banner?.dataset.annId) {
+        try {
+          sessionStorage.setItem('rammate_dismissed_ann', banner.dataset.annId);
+        } catch {}
+      }
+      banner?.classList.add('hidden');
     });
 
-    // Navigation
+    // Logout (both desktop rail and mobile profile top bar)
+    const handleLogout = async () => {
+      try {
+        await window.RamAPI.post('/api/auth/logout', {});
+      } catch {}
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+      showAuthScreen();
+    };
+    $('btn-logout')?.addEventListener('click', handleLogout);
+    $('btn-profile-logout')?.addEventListener('click', handleLogout);
+
+    // Navigation & View Shortcuts
     document.querySelectorAll('.nav-item, .mnav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
-    $('rail-user-card').addEventListener('click', () => switchView('profile'));
-    $('btn-quick-blind').addEventListener('click', () => switchView('blind'));
-    $('btn-empty-start-blind').addEventListener('click', () => switchView('blind'));
-    $('btn-empty-discover').addEventListener('click', () => switchView('discover'));
-    $('btn-goto-avatar-from-profile').addEventListener('click', () => switchView('avatar'));
+    $('rail-user-card')?.addEventListener('click', () => switchView('profile'));
+    $('btn-quick-blind')?.addEventListener('click', () => switchView('blind'));
+    $('btn-empty-start-blind')?.addEventListener('click', () => switchView('blind'));
+    $('btn-empty-discover')?.addEventListener('click', () => switchView('discover'));
+    $('btn-goto-avatar-from-profile')?.addEventListener('click', () => switchView('avatar'));
+    $('btn-avatar-shortcut')?.addEventListener('click', () => switchView('avatar'));
+    $('btn-blind-edit-avatar')?.addEventListener('click', () => switchView('avatar'));
+    $('btn-avatar-back-profile')?.addEventListener('click', () => switchView('profile'));
+    $('btn-goto-admin-from-profile')?.addEventListener('click', () => switchView('admin'));
 
-    // Chat filters & room click
+    // Global Blind Queue Bar
+    $('btn-global-queue-view')?.addEventListener('click', () => switchView('blind'));
+    $('btn-global-queue-cancel')?.addEventListener('click', () => {
+      cancelBlindQueue();
+      showToast('ยกเลิกคิวสุ่มคุยแล้ว');
+    });
+
+    // Chat sidebar search & filters
+    $('room-search')?.addEventListener('input', (e) => {
+      state.roomQuery = e.target.value || '';
+      renderRoomList();
+    });
+
     document.querySelectorAll('[data-room-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-room-filter]').forEach((b) => b.classList.remove('active'));
@@ -1159,17 +1609,96 @@
       });
     });
 
-    $('room-list').addEventListener('click', (e) => {
+    $('room-list')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.room-item');
       if (btn) openRoom(Number(btn.dataset.roomId));
     });
 
-    $('btn-mobile-back-rooms').addEventListener('click', () => {
-      document.querySelector('.chat-workspace').classList.remove('thread-open');
+    $('btn-mobile-back-rooms')?.addEventListener('click', () => {
+      closeThreadMoreMenu();
+      document.querySelector('.chat-workspace')?.classList.remove('thread-open');
+    });
+
+    // Thread header partner click & popover menu
+    $('thread-partner-trigger')?.addEventListener('click', () => {
+      if (!state.activeRoom) return;
+      if (state.activeRoom.is_blind_locked) {
+        showToast('ยังอยู่ในโหมดไม่เปิดหน้า กด "ขอเปิดโปรไฟล์" เมื่อทั้งคู่พร้อมได้เลย');
+        return;
+      }
+      openPartnerProfileModal(state.activeRoom.partner, { inRoomId: state.activeRoom.id });
+    });
+
+    $('btn-thread-more')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      $('thread-more-menu')?.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-anchor')) {
+        closeThreadMoreMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeThreadMoreMenu();
+        $('profile-modal')?.classList.add('hidden');
+        $('report-modal')?.classList.add('hidden');
+      }
+    });
+
+    // Safety Report & Block controls
+    $('btn-report-partner')?.addEventListener('click', () => {
+      closeThreadMoreMenu();
+      if (!state.activeRoom) return;
+      openReportModal({ targetUserId: state.activeRoom.partner.id, targetPostId: null });
+    });
+
+    $('btn-close-report')?.addEventListener('click', () => $('report-modal').classList.add('hidden'));
+    $('report-modal')?.addEventListener('click', (e) => {
+      if (e.target === $('report-modal')) $('report-modal').classList.add('hidden');
+    });
+    $('report-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await window.RamAPI.post('/api/reports', {
+          ...state.pendingReportTarget,
+          reason: $('report-reason').value,
+          details: $('report-details').value,
+        });
+        $('report-details').value = '';
+        $('report-modal').classList.add('hidden');
+        showToast('ส่งเรื่องให้แอดมินตรวจสอบเรียบร้อยแล้ว ขอบคุณที่ช่วยดูแลคอมมูนิตี้', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    $('btn-block-partner')?.addEventListener('click', async () => {
+      closeThreadMoreMenu();
+      if (!state.activeRoom) return;
+      if (!window.confirm('ต้องการบล็อกผู้ใช้นี้ใช่ไหม? ห้องแชทจะถูกปิดและคุณจะไม่เห็นผู้ใช้นี้อีก')) return;
+      try {
+        const blockedRoomId = state.activeRoomId;
+        await window.RamAPI.post(`/api/users/${state.activeRoom.partner.id}/block`, {});
+        state.rooms = state.rooms.filter((r) => r.id !== blockedRoomId);
+        delete state.unreadByRoom[blockedRoomId];
+        state.activeRoomId = null;
+        state.activeRoom = null;
+        $('chat-active-panel').classList.add('hidden');
+        $('chat-empty-state').classList.remove('hidden');
+        document.querySelector('.chat-workspace')?.classList.remove('thread-open');
+        renderRoomList();
+        updateChatBadge();
+        showToast('บล็อกผู้ใช้เรียบร้อยแล้ว');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
 
     // Chat composer
-    $('chat-composer').addEventListener('submit', async (e) => {
+    $('chat-composer')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = $('chat-input');
       const val = input.value;
@@ -1178,10 +1707,10 @@
       $('sticker-drawer').classList.add('hidden');
       $('icebreaker-drawer').classList.add('hidden');
       window.RamAPI.ws.send({ type: 'typing', room_id: state.activeRoomId, is_typing: false });
-      await sendChatMessage(val, 'text');
+      await sendChatMessage(val, 'text', { restoreInputOnFail: true });
     });
 
-    $('chat-input').addEventListener('input', () => {
+    $('chat-input')?.addEventListener('input', () => {
       if (!state.activeRoomId) return;
       window.RamAPI.ws.send({ type: 'typing', room_id: state.activeRoomId, is_typing: true });
       clearTimeout(state.typingTimer);
@@ -1191,26 +1720,26 @@
     });
 
     // Stickers & Icebreakers
-    $('btn-toggle-stickers').addEventListener('click', () => {
+    $('btn-toggle-stickers')?.addEventListener('click', () => {
       $('icebreaker-drawer').classList.add('hidden');
       $('sticker-drawer').classList.toggle('hidden');
     });
-    $('btn-close-stickers').addEventListener('click', () => $('sticker-drawer').classList.add('hidden'));
+    $('btn-close-stickers')?.addEventListener('click', () => $('sticker-drawer').classList.add('hidden'));
 
-    $('sticker-grid').addEventListener('click', async (e) => {
+    $('sticker-grid')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('.sticker-pick-btn');
       if (!btn) return;
       $('sticker-drawer').classList.add('hidden');
       await sendChatMessage(btn.dataset.stickerId, 'sticker');
     });
 
-    $('btn-toggle-icebreakers').addEventListener('click', () => {
+    $('btn-toggle-icebreakers')?.addEventListener('click', () => {
       $('sticker-drawer').classList.add('hidden');
       $('icebreaker-drawer').classList.toggle('hidden');
     });
-    $('btn-close-icebreakers').addEventListener('click', () => $('icebreaker-drawer').classList.add('hidden'));
+    $('btn-close-icebreakers')?.addEventListener('click', () => $('icebreaker-drawer').classList.add('hidden'));
 
-    $('icebreaker-list').addEventListener('click', async (e) => {
+    $('icebreaker-list')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('.icebreaker-btn');
       if (!btn) return;
       $('icebreaker-drawer').classList.add('hidden');
@@ -1218,30 +1747,37 @@
     });
 
     // Reveal Profile / View Partner / End Blind
-    $('btn-reveal-profile').addEventListener('click', async () => {
+    $('btn-reveal-profile')?.addEventListener('click', async () => {
       if (!state.activeRoomId) return;
       try {
         const { room, unlocked_now } = await window.RamAPI.post(`/api/rooms/${state.activeRoomId}/reveal`, {});
         state.activeRoom = room;
         renderActiveRoomHeader();
         if (unlocked_now || room.is_revealed) {
-          await openRoom(room.id);
-          showToast(`ปลดล็อกโปรไฟล์สำเร็จ! ยินดีที่ได้รู้จัก ${room.partner.nickname} 🎉`, 'success');
-          openPartnerProfileModal(room.partner);
+          await openRoom(room.id, { silentSync: true });
+          showToast(`เปิดโปรไฟล์สำเร็จ ยินดีที่ได้รู้จัก ${room.partner.nickname}`, 'success');
+          openPartnerProfileModal(room.partner, { inRoomId: room.id });
         } else {
-          showToast('ส่งคำขอเปิดโปรไฟล์แล้ว รออีกฝ่ายกดตกลงนะ 🔓', 'gold');
+          showToast('ส่งคำขอเปิดโปรไฟล์แล้ว รออีกฝ่ายกดตกลง', 'gold');
         }
       } catch (err) {
         showToast(err.message, 'error');
       }
     });
 
-    $('btn-view-partner-profile').addEventListener('click', () => {
-      if (state.activeRoom) openPartnerProfileModal(state.activeRoom.partner);
+    $('btn-view-partner-profile')?.addEventListener('click', () => {
+      closeThreadMoreMenu();
+      if (state.activeRoom) {
+        openPartnerProfileModal(state.activeRoom.partner, { inRoomId: state.activeRoom.id });
+      }
     });
 
-    $('btn-end-blind').addEventListener('click', async () => {
+    $('btn-end-blind')?.addEventListener('click', async () => {
+      closeThreadMoreMenu();
       if (!state.activeRoomId) return;
+      if (!window.confirm('ต้องการจบการสุ่มคุยห้องนี้ใช่ไหม? เมื่อจบแล้วจะไม่สามารถกลับมาคุยต่อในห้องเดิมได้')) {
+        return;
+      }
       try {
         await window.RamAPI.post(`/api/rooms/${state.activeRoomId}/end`, {});
       } catch (err) {
@@ -1250,7 +1786,7 @@
     });
 
     // Blind lobby choices
-    $('blind-mode-choices').addEventListener('click', (e) => {
+    $('blind-mode-choices')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-blind-mode]');
       if (!btn) return;
       $('blind-mode-choices').querySelectorAll('.choice-pill').forEach((b) => b.classList.remove('active'));
@@ -1258,7 +1794,7 @@
       state.blindMode = btn.dataset.blindMode;
     });
 
-    $('blind-campus-choices').addEventListener('click', (e) => {
+    $('blind-campus-choices')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-blind-campus]');
       if (!btn) return;
       $('blind-campus-choices').querySelectorAll('.choice-pill').forEach((b) => b.classList.remove('active'));
@@ -1266,37 +1802,81 @@
       state.blindCampus = btn.dataset.blindCampus;
     });
 
-    $('btn-start-blind-queue').addEventListener('click', startBlindQueue);
-    $('btn-cancel-blind').addEventListener('click', cancelBlindQueue);
+    $('btn-start-blind-queue')?.addEventListener('click', startBlindQueue);
+    $('btn-cancel-blind')?.addEventListener('click', cancelBlindQueue);
 
-    // Discover filters & Wave
-    $('discover-intent-filter').addEventListener('change', loadDiscover);
-    $('discover-campus-filter').addEventListener('change', loadDiscover);
-    $('discover-search').addEventListener('input', () => {
+    // Discover filters, Quick Tags, Pagination & Actions
+    $('discover-intent-filter')?.addEventListener('change', () => loadDiscover(true));
+    $('discover-campus-filter')?.addEventListener('change', () => loadDiscover(true));
+    $('discover-search')?.addEventListener('input', (e) => {
+      const val = (e.target.value || '').trim();
+      $('discover-quick-tags')
+        ?.querySelectorAll('[data-qtag]')
+        .forEach((b) => b.classList.toggle('active', b.dataset.qtag === val));
       clearTimeout(state.searchTimer);
-      state.searchTimer = setTimeout(loadDiscover, 250);
+      state.searchTimer = setTimeout(() => loadDiscover(true), 250);
     });
 
-    $('discover-grid').addEventListener('click', async (e) => {
-      const btn = e.target.closest('.btn-wave');
+    $('discover-quick-tags')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qtag]');
       if (!btn) return;
+      $('discover-quick-tags').querySelectorAll('[data-qtag]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if ($('discover-search')) $('discover-search').value = btn.dataset.qtag;
+      loadDiscover(true);
+    });
+
+    $('btn-discover-more')?.addEventListener('click', () => loadDiscover(false));
+
+    $('discover-grid')?.addEventListener('click', async (e) => {
+      const viewBtn = e.target.closest('[data-view-uid]');
+      if (viewBtn) {
+        await openUserProfileById(Number(viewBtn.dataset.viewUid));
+        return;
+      }
+
+      const openDirectBtn = e.target.closest('.btn-open-direct');
+      if (openDirectBtn) {
+        try {
+          const { room } = await window.RamAPI.post('/api/rooms/direct', {
+            targetUserId: Number(openDirectBtn.dataset.uid),
+          });
+          switchView('chat');
+          await openRoom(room.id);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+        return;
+      }
+
+      const waveBtn = e.target.closest('.btn-wave');
+      if (!waveBtn) return;
+      waveBtn.disabled = true;
       try {
-        const { room } = await window.RamAPI.post(`/api/users/${btn.dataset.uid}/wave`, {
-          mode: btn.dataset.mode,
+        const { room } = await window.RamAPI.post(`/api/users/${waveBtn.dataset.uid}/wave`, {
+          mode: waveBtn.dataset.mode,
         });
-        showToast('เปิดห้องแชทเรียบร้อย เริ่มคุยกันได้เลย!', 'success');
+        showToast('ส่งคำทักทายและเปิดห้องแชทแล้ว', 'success');
         switchView('chat');
         await openRoom(room.id);
       } catch (err) {
+        waveBtn.disabled = false;
         showToast(err.message, 'error');
       }
     });
 
-    // Community
-    $('post-composer').addEventListener('submit', async (e) => {
+    // Community Collapsible Composer & Feed
+    $('btn-expand-composer')?.addEventListener('click', expandComposer);
+    $('btn-expand-composer-cta')?.addEventListener('click', expandComposer);
+    $('btn-collapse-composer')?.addEventListener('click', collapseComposer);
+    $('btn-posts-more')?.addEventListener('click', () => loadPosts(false));
+
+    $('post-composer')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const content = $('post-content').value.trim();
       if (!content) return;
+      const submitBtn = $('btn-submit-post');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         await window.RamAPI.post('/api/posts', {
           category: $('post-category').value,
@@ -1305,31 +1885,57 @@
         });
         $('post-content').value = '';
         $('post-anonymous').checked = false;
-        showToast('โพสต์ลงคอมมู ม.ราม แล้ว!', 'success');
-        await loadPosts();
+        collapseComposer();
+        showToast('เผยแพร่โพสต์บนบอร์ด ม.ราม แล้ว', 'success');
+        await loadPosts(true);
+        const scrollBody = $('community-scroll-body');
+        if (scrollBody) scrollBody.scrollTop = 0;
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
-    $('community-categories').addEventListener('click', (e) => {
+    $('community-categories')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cat]');
       if (!btn) return;
       $('community-categories').querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.postCategory = btn.dataset.cat;
-      loadPosts();
+      loadPosts(true);
     });
 
-    $('community-feed').addEventListener('click', async (e) => {
-      const likeBtn = e.target.closest('.btn-like-post');
-      if (likeBtn) {
-        const { post } = await window.RamAPI.post(`/api/posts/${likeBtn.dataset.postId}/like`, {});
-        const idx = state.posts.findIndex((p) => p.id === post.id);
-        if (idx >= 0) state.posts[idx] = post;
-        renderPosts();
+    $('community-feed')?.addEventListener('click', async (e) => {
+      const authorBtn = e.target.closest('[data-view-uid]');
+      if (authorBtn) {
+        await openUserProfileById(Number(authorBtn.dataset.viewUid));
         return;
       }
+
+      const likeBtn = e.target.closest('.btn-like-post');
+      if (likeBtn) {
+        if (likeBtn.disabled) return;
+        likeBtn.disabled = true;
+        try {
+          const { post } = await window.RamAPI.post(`/api/posts/${likeBtn.dataset.postId}/like`, {});
+          const idx = state.posts.findIndex((p) => p.id === post.id);
+          if (idx >= 0) state.posts[idx] = post;
+          renderPosts();
+        } catch (err) {
+          showToast(err.message, 'error');
+          likeBtn.disabled = false;
+        }
+        return;
+      }
+
+      const focusCommentBtn = e.target.closest('.btn-focus-comment');
+      if (focusCommentBtn) {
+        const card = focusCommentBtn.closest('.post-card');
+        card?.querySelector('.comment-form input')?.focus();
+        return;
+      }
+
       const chatBtn = e.target.closest('.btn-chat-author');
       if (chatBtn) {
         try {
@@ -1341,16 +1947,39 @@
         } catch (err) {
           showToast(err.message, 'error');
         }
+        return;
+      }
+
+      const delBtn = e.target.closest('.btn-delete-post');
+      if (delBtn) {
+        if (!window.confirm('ต้องการลบโพสต์นี้ใช่ไหม?')) return;
+        try {
+          const postId = Number(delBtn.dataset.postId);
+          await window.RamAPI.del(`/api/posts/${postId}`);
+          state.posts = state.posts.filter((p) => p.id !== postId);
+          renderPosts();
+          showToast('ลบโพสต์เรียบร้อยแล้ว');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+        return;
+      }
+
+      const reportBtn = e.target.closest('.btn-report-post');
+      if (reportBtn) {
+        openReportModal({ targetUserId: null, targetPostId: Number(reportBtn.dataset.postId) });
       }
     });
 
-    $('community-feed').addEventListener('submit', async (e) => {
+    $('community-feed')?.addEventListener('submit', async (e) => {
       const form = e.target.closest('.comment-form');
       if (!form) return;
       e.preventDefault();
       const input = form.querySelector('input');
       const content = input.value.trim();
       if (!content) return;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
       try {
         const { post } = await window.RamAPI.post(`/api/posts/${form.dataset.postId}/comments`, {
           content,
@@ -1360,45 +1989,69 @@
         renderPosts();
       } catch (err) {
         showToast(err.message, 'error');
+        if (btn) btn.disabled = false;
       }
     });
 
     // Avatar Studio
-    $('studio-part-tabs').addEventListener('click', (e) => {
+    $('studio-part-tabs')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.part-tab');
       if (!btn) return;
       state.studioPart = btn.dataset.part;
       renderAvatarStudio();
     });
 
-    $('studio-options-panel').addEventListener('click', (e) => {
+    $('studio-options-panel')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.studio-option-btn');
       if (!btn) return;
       state.studioAvatar[btn.dataset.part] = btn.dataset.val;
       renderAvatarStudio();
     });
 
-    $('btn-studio-random').addEventListener('click', () => {
+    $('btn-studio-random')?.addEventListener('click', () => {
       state.studioAvatar = window.RamAvatar.random();
       renderAvatarStudio();
     });
 
-    $('btn-studio-save').addEventListener('click', async () => {
+    $('btn-studio-save')?.addEventListener('click', async () => {
+      const btn = $('btn-studio-save');
+      if (btn) btn.disabled = true;
       try {
         const { user } = await window.RamAPI.put('/api/avatar', {
           avatar: state.studioAvatar,
         });
         state.user = user;
+        state.studioAvatar = { ...user.avatar };
         syncUserUI();
+        renderAvatarStudio();
         if (state.activeRoom) renderMessages();
-        showToast('บันทึกอวตาร์ใหม่เรียบร้อย! ✨', 'success');
+        showToast('บันทึกอวตาร์เรียบร้อยแล้ว', 'success');
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
     // Profile Editor
-    $('prof-interests-tags').addEventListener('click', (e) => {
+    const addCustomInterestTag = () => {
+      const input = $('prof-custom-tag');
+      if (!input) return;
+      const val = input.value.trim().replace(/^#+/, '');
+      if (!val) return;
+      if (state.profileInterests.length >= 10 && !state.profileInterests.includes(val)) {
+        showToast('เลือกแท็กได้สูงสุด 10 รายการ', 'error');
+        return;
+      }
+      if (!state.profileInterests.includes(val)) {
+        state.profileInterests.push(val);
+        setProfileDirty(true);
+      }
+      input.value = '';
+      renderProfileInterestTags();
+    };
+
+    $('prof-interests-tags')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.tag-toggle');
       if (!btn) return;
       const tag = btn.dataset.tag;
@@ -1407,24 +2060,37 @@
       } else if (state.profileInterests.length < 10) {
         state.profileInterests.push(tag);
       } else {
-        showToast('เลือกความสนใจได้สูงสุด 10 แท็ก', 'error');
+        showToast('เลือกแท็กได้สูงสุด 10 รายการ', 'error');
         return;
       }
+      setProfileDirty(true);
       renderProfileInterestTags();
     });
 
-    $('btn-add-tag').addEventListener('click', () => {
-      const val = $('prof-custom-tag').value.trim().replace(/^#/, '');
-      if (!val) return;
-      if (!state.profileInterests.includes(val) && state.profileInterests.length < 10) {
-        state.profileInterests.push(val);
+    $('btn-add-tag')?.addEventListener('click', addCustomInterestTag);
+    $('prof-custom-tag')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomInterestTag();
       }
-      $('prof-custom-tag').value = '';
-      renderProfileInterestTags();
     });
 
-    $('profile-form').addEventListener('submit', async (e) => {
+    $('prof-bio')?.addEventListener('input', () => {
+      updateBioCounter();
+      setProfileDirty(true);
+    });
+
+    ['prof-nickname', 'prof-faculty', 'prof-campus', 'prof-year', 'prof-intent', 'prof-social', 'prof-allow-blind'].forEach(
+      (id) => {
+        $(id)?.addEventListener('input', () => setProfileDirty(true));
+        $(id)?.addEventListener('change', () => setProfileDirty(true));
+      }
+    );
+
+    $('profile-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const saveBtn = $('btn-save-profile');
+      if (saveBtn) saveBtn.disabled = true;
       try {
         const { user } = await window.RamAPI.put('/api/profile', {
           nickname: $('prof-nickname').value,
@@ -1440,15 +2106,18 @@
         state.user = user;
         syncUserUI();
         renderProfileEditor();
-        showToast('บันทึกข้อมูลโปรไฟล์แล้ว!', 'success');
+        setProfileDirty(false, 'บันทึกข้อมูลเรียบร้อยแล้ว');
+        showToast('บันทึกโปรไฟล์เรียบร้อยแล้ว', 'success');
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
       }
     });
 
     // Modal
-    $('btn-close-modal').addEventListener('click', () => $('profile-modal').classList.add('hidden'));
-    $('profile-modal').addEventListener('click', (e) => {
+    $('btn-close-modal')?.addEventListener('click', () => $('profile-modal').classList.add('hidden'));
+    $('profile-modal')?.addEventListener('click', (e) => {
       if (e.target === $('profile-modal')) $('profile-modal').classList.add('hidden');
     });
 
@@ -1486,8 +2155,10 @@
     registerServiceWorker();
 
     function isIOSDevice() {
-      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      return (
+        /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      );
     }
 
     function isStandalonePWA() {
@@ -1497,18 +2168,51 @@
     function showIOSInstallModal() {
       $('modal-body').innerHTML = `
         <div class="modal-profile-center" style="text-align:left;align-items:stretch;">
-          <h2 style="margin:0 0 6px;font-size:18px;">📱 วิธีเปิดแจ้งเตือนมือถือบน iPhone / iPad</h2>
-          <p style="font-size:13.5px;color:var(--ink-secondary);">ระบบ iOS/iPadOS รองรับแจ้งเตือนเด้งขึ้นจอมือถือเมื่อเพิ่ม RamMate ไว้ที่หน้าจอโฮมครับ ทำตาม 3 ขั้นตอนสั้นๆ นี้เลย:</p>
+          <h2 style="margin:0 0 6px;font-size:18px;">วิธีเปิดแจ้งเตือนบน iPhone / iPad</h2>
+          <p style="font-size:13.5px;color:var(--ink-secondary);">ระบบ iOS รองรับการแจ้งเตือนเมื่อเพิ่มเว็บ RamMate ไว้บนหน้าจอโฮม ทำตาม 3 ขั้นตอนนี้ได้เลย:</p>
           <ol style="margin:6px 0 10px 18px;padding:0;font-size:13.5px;display:flex;flex-direction:column;gap:8px;">
-            <li>แตะปุ่ม <strong>แชร์ (⬆️)</strong> ที่แถบเครื่องมือ Safari</li>
-            <li>เลื่อนลงแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> → กด <strong>เพิ่ม</strong></li>
-            <li>เปิดแอป <strong>RamMate</strong> จากไอคอนบนหน้าจอโฮม แล้วแตะปุ่ม <strong>🔔 เปิดแจ้งเตือนมือถือ</strong> อีกครั้ง!</li>
+            <li>แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่างของ Safari</li>
+            <li>เลื่อนลงแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+            <li>เปิด <strong>RamMate</strong> จากไอคอนบนหน้าจอโฮม แล้วกดปุ่ม <strong>เปิดแจ้งเตือน</strong> อีกครั้ง</li>
           </ol>
-          <p style="font-size:12.5px;color:var(--ink-muted);">หลังจากนั้นเมื่อเพื่อนส่งแชทหรือจับคู่ Blind Chat จะมีแจ้งเตือนเด้งขึ้นจอมือถือเหมือนแอปจริงแม้พับจออยู่ครับ 🔔</p>
+          <p style="font-size:12.5px;color:var(--ink-muted);">เมื่อเปิดแล้ว เวลามีเพื่อนทักหรือสุ่มเจอคู่ ระบบจะเด้งแจ้งเตือนขึ้นจอมือถือแม้พับหน้าจออยู่</p>
         </div>
       `;
       $('profile-modal').classList.remove('hidden');
     }
+
+    const updateNotifBtn = async (forceSubscribed = false) => {
+      const btn = $('btn-notif-toggle');
+      const svgOn = $('notif-svg-on');
+      const svgOff = $('notif-svg-off');
+      const profBtn = $('btn-profile-push');
+      const profStatus = $('prof-push-status');
+
+      let subscribed = forceSubscribed;
+      if (!subscribed && 'serviceWorker' in navigator && 'PushManager' in window) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+          const sub = reg ? await reg.pushManager.getSubscription() : null;
+          subscribed = Boolean(sub);
+        } catch {}
+      }
+
+      if (svgOn && svgOff) {
+        svgOn.classList.toggle('hidden', !subscribed);
+        svgOff.classList.toggle('hidden', subscribed);
+      }
+      if (btn) {
+        btn.title = subscribed
+          ? 'เปิดแจ้งเตือนมือถืออยู่ (แตะเพื่อทดสอบแจ้งเตือน)'
+          : 'แตะเพื่อเปิดแจ้งเตือนผ่านมือถือ';
+      }
+      if (profBtn) {
+        profBtn.textContent = subscribed ? 'ทดสอบแจ้งเตือน' : 'เปิดแจ้งเตือน';
+      }
+      if (profStatus && subscribed) {
+        profStatus.textContent = 'เปิดแจ้งเตือนบนอุปกรณ์นี้เรียบร้อยแล้ว';
+      }
+    };
 
     async function subscribeMobilePush(sendTest = true) {
       unlockAudio();
@@ -1517,18 +2221,18 @@
         return false;
       }
       if (!('Notification' in window) || !('PushManager' in window)) {
-        showToast('เบราว์เซอร์นี้ยังไม่รองรับ Mobile Push — แต่เสียงและแถบเด้งในแอปยังทำงานปกติครับ', 'gold');
+        showToast('เบราว์เซอร์นี้ไม่รองรับแจ้งเตือนพื้นหลัง แต่เสียงและแถบแจ้งเตือนในแอปยังทำงานตามปกติ', 'gold');
         return false;
       }
       try {
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') {
-          showToast('กรุณากดอนุญาต (Allow) การแจ้งเตือนในการตั้งค่าเบราว์เซอร์', 'error');
+          showToast('กรุณากดอนุญาต (Allow) การแจ้งเตือนในเบราว์เซอร์ก่อน', 'error');
           return false;
         }
         const reg = swRegistration || (await registerServiceWorker());
         if (!reg) {
-          showToast('ไม่สามารถลงทะเบียน Service Worker ได้', 'error');
+          showToast('ไม่สามารถลงทะเบียนระบบแจ้งเตือนได้', 'error');
           return false;
         }
         const readyReg = await navigator.serviceWorker.ready;
@@ -1543,43 +2247,19 @@
         await window.RamAPI.post('/api/push/subscribe', { subscription: sub.toJSON() });
         state.soundEnabled = true;
         playMessageChime();
-        updateNotifBtn(true);
-        showToast('เปิดแจ้งเตือนผ่านมือถือเรียบร้อย! 🔔', 'success');
+        await updateNotifBtn(true);
+        showToast('เปิดแจ้งเตือนผ่านมือถือเรียบร้อยแล้ว', 'success');
         if (sendTest) {
           await window.RamAPI.post('/api/push/test', {}).catch(() => {});
         }
         return true;
       } catch (err) {
-        showToast(err.message || 'เปิดแจ้งเตือนมือถือไม่สำเร็จ', 'error');
+        showToast(err.message || 'เปิดแจ้งเตือนไม่สำเร็จ', 'error');
         return false;
       }
     }
 
-    const updateNotifBtn = async (forceSubscribed = false) => {
-      const btn = $('btn-notif-toggle');
-      const profBtn = $('btn-profile-push');
-      const profStatus = $('prof-push-status');
-      let subscribed = forceSubscribed;
-      if (!subscribed && 'serviceWorker' in navigator && 'PushManager' in window) {
-        try {
-          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
-          const sub = reg ? await reg.pushManager.getSubscription() : null;
-          subscribed = Boolean(sub);
-        } catch {}
-      }
-      if (btn) {
-        btn.textContent = subscribed ? '🔔' : '🔕';
-        btn.title = subscribed ? 'เปิดแจ้งเตือนมือถืออยู่ (แตะเพื่อทดสอบแจ้งเตือน)' : 'แตะเพื่อเปิดแจ้งเตือนผ่านมือถือ';
-      }
-      if (profBtn) {
-        profBtn.textContent = subscribed ? '🔔 ทดสอบส่งแจ้งเตือน' : 'เปิดแจ้งเตือนมือถือ';
-      }
-      if (profStatus && subscribed) {
-        profStatus.textContent = 'เปิดแจ้งเตือนผ่านมือถือบนอุปกรณ์นี้เรียบร้อยแล้ว ✓';
-      }
-    };
     updateNotifBtn();
-
     $('btn-notif-toggle')?.addEventListener('click', () => subscribeMobilePush(true));
     $('btn-profile-push')?.addEventListener('click', () => subscribeMobilePush(true));
 

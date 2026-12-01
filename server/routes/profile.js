@@ -225,24 +225,32 @@ router.post('/users/:id/wave', requireAuth, async (req, res) => {
   }
 });
 
+// Public student profile preview (for Discover & non-anonymous Community authors)
+router.get('/users/:id', requireAuth, async (req, res) => {
+  const targetId = Number(req.params.id);
+  if (!targetId) return res.status(400).json({ error: 'ไม่พบผู้ใช้' });
+  if (await isBlockedPair(req.user.id, targetId)) {
+    return res.status(404).json({ error: 'ไม่พบผู้ใช้นี้' });
+  }
+  const row = await getUserById(targetId);
+  if (!row || row.is_banned) {
+    return res.status(404).json({ error: 'ไม่พบผู้ใช้นี้' });
+  }
+  const u = sanitizeUser(row);
+  u.is_online = hub.getOnlineUserIds().has(u.id);
+  return res.json({ user: u });
+});
+
 // Safety: Block User
 router.post('/users/:id/block', requireAuth, async (req, res) => {
   const targetId = Number(req.params.id);
   if (!targetId || targetId === Number(req.user.id)) {
     return res.status(400).json({ error: 'ไม่พบผู้ใช้' });
   }
-  const exists = await db.get('SELECT 1 FROM blocks WHERE blocker_id = ? AND blocked_id = ?', [
-    req.user.id,
-    targetId,
-  ]);
-  if (!exists) {
-    await db.run('INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)', [
-      req.user.id,
-      targetId,
-      new Date().toISOString(),
-    ]);
-  }
-  // End any active rooms between the pair
+  await db.run(
+    'INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?) ON CONFLICT (blocker_id, blocked_id) DO NOTHING',
+    [req.user.id, targetId, new Date().toISOString()]
+  );
   await db.run(
     `UPDATE rooms SET status = 'ended', updated_at = ?
      WHERE (user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?)`,

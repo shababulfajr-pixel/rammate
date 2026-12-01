@@ -155,19 +155,28 @@ router.delete('/posts/:id', requireAuth, async (req, res) => {
 });
 
 router.post('/posts/:id/like', requireAuth, async (req, res) => {
-  const postId = Number(req.params.id);
-  const existing = await db.get('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?', [
-    postId,
-    req.user.id,
-  ]);
-  if (existing) {
-    await db.run('DELETE FROM post_likes WHERE post_id = ? AND user_id = ?', [postId, req.user.id]);
-  } else {
-    await db.run('INSERT INTO post_likes (post_id, user_id) VALUES (?, ?)', [postId, req.user.id]);
+  try {
+    const postId = Number(req.params.id);
+    const row = await db.get('SELECT * FROM posts WHERE id = ?', [postId]);
+    if (!row) return res.status(404).json({ error: 'ไม่พบโพสต์' });
+
+    const existing = await db.get('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?', [
+      postId,
+      req.user.id,
+    ]);
+    if (existing) {
+      await db.run('DELETE FROM post_likes WHERE post_id = ? AND user_id = ?', [postId, req.user.id]);
+    } else {
+      await db.run(
+        'INSERT INTO post_likes (post_id, user_id) VALUES (?, ?) ON CONFLICT (post_id, user_id) DO NOTHING',
+        [postId, req.user.id]
+      );
+    }
+    return res.json({ post: await hydratePost(row, req.user.id) });
+  } catch (err) {
+    console.error('Like post error:', err);
+    return res.status(500).json({ error: 'กดถูกใจไม่สำเร็จ' });
   }
-  const row = await db.get('SELECT * FROM posts WHERE id = ?', [postId]);
-  if (!row) return res.status(404).json({ error: 'ไม่พบโพสต์' });
-  return res.json({ post: await hydratePost(row, req.user.id) });
 });
 
 router.post('/posts/:id/comments', requireAuth, async (req, res) => {
